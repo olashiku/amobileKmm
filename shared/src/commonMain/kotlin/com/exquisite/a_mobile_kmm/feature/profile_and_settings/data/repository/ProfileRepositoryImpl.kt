@@ -6,6 +6,7 @@ import com.exquisite.a_mobile_kmm.feature.profile_and_settings.data.mapper.toDto
 import com.exquisite.a_mobile_kmm.feature.profile_and_settings.data.remote.response.*
 import com.exquisite.a_mobile_kmm.feature.profile_and_settings.domain.model.ChangePasswordRequest
 import com.exquisite.a_mobile_kmm.feature.profile_and_settings.domain.model.EditProfileRequest
+import com.exquisite.a_mobile_kmm.feature.profile_and_settings.domain.model.SubmitFeedbackRequest
 import com.exquisite.a_mobile_kmm.feature.profile_and_settings.domain.repository.ProfileRepository
 import io.ktor.client.HttpClient
 import io.ktor.client.request.post
@@ -25,6 +26,14 @@ class ProfileRepositoryImpl(private val httpClient: HttpClient) : ProfileReposit
     override suspend fun changePassword(request: ChangePasswordRequest): Flow<Result<ChangePasswordResponseDto>> {
         return safeApiCall {
             httpClient.post("api/v1/customer/change_password") {
+                setBody(request.toDto())
+            }
+        }
+    }
+
+    override suspend fun submitFeedback(request: SubmitFeedbackRequest): Flow<Result<SubmitFeedbackResponseDto>> {
+        return safeApiCall {
+            httpClient.post("api/v1/feedback/submit") {
                 setBody(request.toDto())
             }
         }

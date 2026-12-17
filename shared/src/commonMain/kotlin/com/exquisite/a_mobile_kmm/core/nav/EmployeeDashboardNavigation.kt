@@ -25,6 +25,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.exquisite.a_mobile_kmm.core.analytics.TrackScreenViews
 import androidx.navigation.toRoute
 import com.exquisite.a_mobile_kmm.core.nav.NavigationUtils.decodeObject
 import com.exquisite.a_mobile_kmm.core.theme.LocalColorsPalette
@@ -41,6 +42,7 @@ import org.jetbrains.compose.resources.painterResource
 @Composable
 fun EmployeeDashboardNavigation(onLogout: () -> Unit = {}) {
     val navController = rememberNavController()
+    TrackScreenViews(navController)
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route

@@ -13,17 +13,26 @@ android {
         applicationId = "com.exquisite.a_mobile_kmm"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 3
+        versionName = "1.2"
+
+        // Configure NDK for 16 KB page size support
+        ndk {
+            abiFilters.addAll(listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64"))
+        }
     }
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
+        jniLibs {
+            useLegacyPackaging = false
+        }
     }
     buildTypes {
         getByName("release") {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
         }
     }
     compileOptions {
@@ -41,17 +50,21 @@ dependencies {
     implementation(libs.androidx.activity.compose)
 
     // Compose dependencies for previews
-    implementation(libs.compose.ui)
-    implementation(libs.compose.foundation)
-    implementation(libs.compose.material3)
-    implementation(libs.compose.uiToolingPreview)
+    implementation(compose.ui)
+    implementation(compose.foundation)
+    implementation(compose.material3)
+    implementation(compose.preview)
 
     // Koin
     implementation(libs.koin.android)
     implementation(libs.koin.androidx.compose)
 
+    // Play In-App Updates
+    implementation(libs.play.app.update)
+    implementation(libs.play.app.update.ktx)
+
     // Compose Multiplatform UI Tooling
-    debugImplementation(libs.compose.uiTooling)
+    debugImplementation(compose.uiTooling)
 
     // AndroidX Compose UI Tooling for Android Studio previews
     debugImplementation("androidx.compose.ui:ui-tooling:1.7.6")

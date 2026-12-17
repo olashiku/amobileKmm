@@ -1,5 +1,8 @@
 package com.exquisite.a_mobile_kmm.feature.auth.domain.usecase
 
+import com.exquisite.a_mobile_kmm.core.analytics.AnalyticsEvents
+import com.exquisite.a_mobile_kmm.core.analytics.AnalyticsProps
+import com.exquisite.a_mobile_kmm.core.analytics.AnalyticsTracker
 import com.exquisite.a_mobile_kmm.core.database.datastore.AMobileDataStore
 import com.exquisite.a_mobile_kmm.core.network.Result
 import com.exquisite.a_mobile_kmm.core.network.handleException
@@ -17,7 +20,8 @@ import kotlinx.coroutines.flow.map
 
 class LoginUseCase(
     private val authRepository: AuthRepository,
-    private val dataStore: AMobileDataStore
+    private val dataStore: AMobileDataStore,
+    private val analytics: AnalyticsTracker
 ) {
 
     suspend operator fun invoke(
@@ -36,6 +40,11 @@ class LoginUseCase(
                         val loginModel = result.data.toLoginModel()
                         if (loginModel != null) {
                             saveUserDetails(loginModel)
+                            identifyUser(loginModel)
+                            analytics.track(
+                                AnalyticsEvents.LOGIN_SUCCEEDED,
+                                mapOf(AnalyticsProps.ROLE to loginModel.role)
+                            )
                             UseCaseResult.Success(loginModel)
                         } else {
                             UseCaseResult.Error("Invalid login response data")
@@ -52,6 +61,18 @@ class LoginUseCase(
         }.catch { exception ->
             emit(UseCaseResult.Error(exception.handleException()))
         }.flowOn(Dispatchers.IO)
+    }
+
+    private fun identifyUser(loginModel: LoginModel) {
+        analytics.identify(
+            userId = loginModel.user.id.toString(),
+            userProperties = mapOf(
+                "email" to loginModel.user.email,
+                "name" to "${loginModel.user.firstName} ${loginModel.user.lastName}".trim(),
+                "phone" to loginModel.user.phone,
+                AnalyticsProps.ROLE to loginModel.role,
+            )
+        )
     }
 
     suspend fun saveRememberMe(rememberMe: Boolean) {

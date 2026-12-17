@@ -9,3 +9,5 @@ actual fun openUrl(url: String) {
         // URL opened
     }
 }
+
+actual fun currentPlatformName(): String = "IOS"

@@ -22,6 +22,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import com.exquisite.a_mobile_kmm.core.analytics.AnalyticsEvents
+import com.exquisite.a_mobile_kmm.core.analytics.AnalyticsProps
+import com.exquisite.a_mobile_kmm.core.analytics.AnalyticsTracker
+import org.koin.mp.KoinPlatform
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -30,7 +34,8 @@ import kotlinx.coroutines.launch
  */
 class SnackBar(
     private val snackbarHostState: SnackbarHostState,
-    private val coroutineScope: CoroutineScope
+    private val coroutineScope: CoroutineScope,
+    private val analytics: AnalyticsTracker? = null
 ) {
 
     /**
@@ -115,6 +120,12 @@ class SnackBar(
         duration: SnackbarDuration,
         onAction: (() -> Unit)?
     ) {
+        // Every error/warning a user sees is a friction signal — record it with the screen it happened on.
+        when (type) {
+            SnackBarType.Error -> analytics?.track(AnalyticsEvents.ERROR_SHOWN, mapOf(AnalyticsProps.MESSAGE to message))
+            SnackBarType.Warning -> analytics?.track(AnalyticsEvents.WARNING_SHOWN, mapOf(AnalyticsProps.MESSAGE to message))
+            else -> Unit
+        }
         coroutineScope.launch {
             snackbarHostState.currentSnackbarData?.dismiss()
             snackbarHostState.showSnackbar(
@@ -250,8 +261,13 @@ fun rememberSnackBar(
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
     coroutineScope: CoroutineScope = rememberCoroutineScope()
 ): Pair<SnackBar, SnackbarHostState> {
-    val snackBar = remember(snackbarHostState, coroutineScope) {
-        SnackBar(snackbarHostState, coroutineScope)
+    val analytics: AnalyticsTracker? = koinInjectOrNull()
+    val snackBar = remember(snackbarHostState, coroutineScope, analytics) {
+        SnackBar(snackbarHostState, coroutineScope, analytics)
     }
     return snackBar to snackbarHostState
 }
+/** Previews have no Koin graph — fall back to no analytics instead of crashing. */
+@Composable
+private fun koinInjectOrNull(): AnalyticsTracker? =
+    remember { KoinPlatform.getKoinOrNull()?.getOrNull<AnalyticsTracker>() }

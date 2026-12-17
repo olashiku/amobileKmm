@@ -53,7 +53,7 @@ data class ContactOption(
 )
 
 enum class ContactAction {
-    CALL, WHATSAPP, FACEBOOK, INSTAGRAM
+    CALL, WHATSAPP, FEEDBACK, FACEBOOK, INSTAGRAM
 }
 
 @Composable
@@ -78,6 +78,14 @@ fun ContactUsScreen(
             backgroundColor = Color(0xFFECFDF5),
             iconColor = Color(0xFF10B981),
             action = ContactAction.WHATSAPP
+        ),
+        ContactOption(
+            icon = "📱",
+            title = "Your Feedback ",
+            subtitle = "Send us a message and we will respond immediately",
+            backgroundColor = Color(0xFFECFDF5),
+            iconColor = Color(0xFFF29100),
+            action = ContactAction.FEEDBACK
         )
     )
 

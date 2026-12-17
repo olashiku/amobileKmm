@@ -1,16 +1,23 @@
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
-    alias(libs.plugins.androidMultiplatformLibrary)
+    alias(libs.plugins.androidLibrary)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.kotlinSerialization)
     alias(libs.plugins.room)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.buildkonfig)
 }
 
 kotlin {
+    androidTarget {
+        compilerOptions {
+            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11)
+        }
+    }
+
     listOf(
         iosArm64(),
         iosSimulatorArm64()
@@ -21,14 +28,10 @@ kotlin {
         }
     }
 
-
-
-    androidLibrary {
-        namespace = "com.exquisite.amobilekmm.shared"
-        compileSdk = libs.versions.android.compileSdk.get().toInt()
-        minSdk = libs.versions.android.minSdk.get().toInt()
+    sourceSets.all {
+        languageSettings.optIn("kotlin.time.ExperimentalTime")
     }
-    
+
     sourceSets {
         androidMain.dependencies {
             implementation(compose.preview)
@@ -36,12 +39,14 @@ kotlin {
             implementation(libs.ktor.android)
             implementation(libs.koin.android)
             implementation(libs.koin.androidx.compose)
+            implementation(libs.posthog.android)
         }
         commonMain.dependencies {
-            implementation(libs.compose.runtime)
-            implementation(libs.compose.foundation)
-            implementation(libs.compose.material3)
-            implementation(libs.compose.ui)
+            implementation(compose.runtime)
+            implementation(compose.foundation)
+            implementation(compose.material3)
+            implementation(compose.materialIconsExtended)
+            implementation(compose.ui)
             implementation(compose.components.resources)
 
             implementation(libs.androidx.lifecycle.viewmodelCompose)
@@ -81,6 +86,18 @@ kotlin {
     }
 }
 
+android {
+    namespace = "com.exquisite.amobilekmm.shared"
+    compileSdk = libs.versions.android.compileSdk.get().toInt()
+    defaultConfig {
+        minSdk = libs.versions.android.minSdk.get().toInt()
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+    }
+}
+
 dependencies {
     // Room/KSP dependencies
     add("kspAndroid", libs.room.compiler)
@@ -90,5 +107,27 @@ dependencies {
 
 room {
     schemaDirectory("$projectDir/schemas")
+}
+
+val localProperties = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+}
+val posthogApiKey: String = localProperties.getProperty("posthog.apiKey") ?: System.getenv("POSTHOG_API_KEY") ?: ""
+val posthogHost: String = localProperties.getProperty("posthog.host") ?: System.getenv("POSTHOG_HOST") ?: "https://us.i.posthog.com"
+
+buildkonfig {
+    packageName = "com.exquisite.a_mobile_kmm.core"
+
+    defaultConfigs {
+        buildConfigField(com.codingfeline.buildkonfig.compiler.FieldSpec.Type.BOOLEAN, "IS_DEBUG", "true")
+        // PostHog: set posthog.apiKey / posthog.host in local.properties (or POSTHOG_API_KEY / POSTHOG_HOST env vars on CI).
+        // An empty key disables analytics.
+        buildConfigField(com.codingfeline.buildkonfig.compiler.FieldSpec.Type.STRING, "POSTHOG_API_KEY", posthogApiKey)
+        buildConfigField(com.codingfeline.buildkonfig.compiler.FieldSpec.Type.STRING, "POSTHOG_HOST", posthogHost)
+    }
+
+    defaultConfigs("release") {
+        buildConfigField(com.codingfeline.buildkonfig.compiler.FieldSpec.Type.BOOLEAN, "IS_DEBUG", "false")
+    }
 }
 

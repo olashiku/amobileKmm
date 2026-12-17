@@ -5,6 +5,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.exquisite.a_mobile_kmm.core.analytics.TrackScreenViews
 import androidx.navigation.toRoute
 import com.exquisite.a_mobile_kmm.feature.auth.presenter.create_password.CreatePasswordScreen
 import com.exquisite.a_mobile_kmm.feature.auth.presenter.forgot_password.ForgotPasswordScreen
@@ -25,6 +26,7 @@ fun AuthenticationNavigation(
     ) {
 
     val navController = rememberNavController()
+    TrackScreenViews(navController)
     NavHost(
         navController = navController,
         startDestination = startDestination

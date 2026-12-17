@@ -1,6 +1,6 @@
 package com.exquisite.a_mobile_kmm.core.screenUtils
 
-import kotlinx.datetime.Clock
+import kotlin.time.Clock
 
 /**
  * Generates a filename with proper extension based on image data

@@ -10,3 +10,7 @@ fun EditProfileResponseDto.toProfileResponseModel(): ProfileResponseModel {
 fun ChangePasswordResponseDto.toProfileResponseModel(): ProfileResponseModel {
     return ProfileResponseModel(message = responseMessage)
 }
+
+fun SubmitFeedbackResponseDto.toProfileResponseModel(): ProfileResponseModel {
+    return ProfileResponseModel(message = responseMessage)
+}

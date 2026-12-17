@@ -7,7 +7,9 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -18,7 +20,13 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.exquisite.dripp.core.components.CustomSnackbarHost
+import com.exquisite.dripp.core.components.rememberSnackBar
 import androidx.compose.ui.graphics.Color
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -26,6 +34,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.dialog
 import androidx.navigation.compose.rememberNavController
+import com.exquisite.a_mobile_kmm.core.analytics.TrackScreenViews
 import androidx.navigation.toRoute
 import com.exquisite.a_mobile_kmm.core.nav.NavigationUtils.decodeObject
 import com.exquisite.a_mobile_kmm.core.screen_components.WebViewUrlScreen
@@ -55,6 +64,7 @@ import com.exquisite.a_mobile_kmm.feature.cleaning_service.presenter.deep_cleani
 import com.exquisite.a_mobile_kmm.feature.cleaning_service.presenter.deep_cleaning_form.DeepCleaningFormScreen
 import com.exquisite.a_mobile_kmm.feature.cleaning_service.presenter.deep_cleaning_form_two.DeepCleaningFormTwoScreen
 import com.exquisite.a_mobile_kmm.feature.cleaning_service.presenter.deep_cleaning_price.DeepCleaningPriceDetailsScreen
+import com.exquisite.a_mobile_kmm.feature.contact_us.ContactAction
 import com.exquisite.a_mobile_kmm.feature.contact_us.ContactUsScreen
 import com.exquisite.a_mobile_kmm.feature.home_and_ecommerce.domain.model.CreateOrderModel
 import com.exquisite.a_mobile_kmm.feature.home_and_ecommerce.presenter.checkout_list.CheckoutListScreen
@@ -86,6 +96,7 @@ import com.exquisite.a_mobile_kmm.feature.pest_control.presenter.pest_control_pr
 import com.exquisite.a_mobile_kmm.feature.pest_control.presenter.pest_control_residential_checkout.PestControlResidentialCheckoutScreen
 import com.exquisite.a_mobile_kmm.feature.pest_control.presenter.pest_control_residential_form.PestControlResidentialFormScreen
 import com.exquisite.a_mobile_kmm.feature.pest_control.presenter.pest_control_residential_form_two.ResidentialPestControlFormTwoScreen
+import com.exquisite.a_mobile_kmm.feature.profile_and_settings.presenter.feedback.FeedbackBottomSheet
 import com.exquisite.a_mobile_kmm.feature.profile_and_settings.presenter.password_manager.PasswordManagerScreen
 import com.exquisite.a_mobile_kmm.feature.profile_and_settings.presenter.profile.ProfileScreen
 import com.exquisite.a_mobile_kmm.feature.profile_and_settings.presenter.profile_form.ProfileFormScreen
@@ -111,6 +122,7 @@ import org.jetbrains.compose.resources.painterResource
 @Composable
 fun DashboardNavigation(onLogout: () -> Unit = {}) {
     val navController = rememberNavController()
+    TrackScreenViews(navController)
 
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
@@ -168,7 +180,7 @@ fun DashboardNavigation(onLogout: () -> Unit = {}) {
                         }
 
                         "mobile_toilet" -> {
-                            navController.navigate(MobileToiletOnboarding)
+                            navController.navigate(ToiletRentalGraph)
                         }
 
                         "pest_control" -> {
@@ -451,18 +463,40 @@ fun DashboardNavigation(onLogout: () -> Unit = {}) {
                 )
             }
             composable<ContactUs> {
+                var showFeedback by remember { mutableStateOf(false) }
+                val (snackBar, snackBarHostState) = rememberSnackBar()
+                Box(modifier = Modifier.fillMaxSize()) {
                 ContactUsScreen(
                     onBackClick = {
                         navController.popBackStack()
                     },
                     onContactClick = { action ->
-                        // TODO: Handle contact actions
-                        // - CALL: Open phone dialer
-                        // - WHATSAPP: Open WhatsApp
-                        // - FACEBOOK: Open Facebook page
-                        // - INSTAGRAM: Open Instagram profile
+                        when (action) {
+                            ContactAction.FEEDBACK -> {
+                                showFeedback = true
+                            }
+                            ContactAction.CALL ->{}
+                            ContactAction.WHATSAPP ->{}
+                            ContactAction.FACEBOOK ->{}
+                            ContactAction.INSTAGRAM ->{}
+                        }
+
                     }
                 )
+                if (showFeedback) {
+                    FeedbackBottomSheet(
+                        onDismiss = { showFeedback = false },
+                        onSubmitted = { message ->
+                            showFeedback = false
+                            snackBar.showSuccess(message)
+                        }
+                    )
+                }
+                CustomSnackbarHost(
+                    snackbarHostState = snackBarHostState,
+                    modifier = Modifier.align(Alignment.BottomCenter)
+                )
+                }
             }
 
             composable<ProductDetails> { backStackEntry ->
@@ -828,13 +862,15 @@ fun DashboardNavigation(onLogout: () -> Unit = {}) {
                 })
             }
 
-            composable<MobileToiletOnboarding> {
-                MobileToiletOnboardingScreen(goBack = {
-                    navController.popBackStack()
-                }, goToNextPage = {
-                    navController.navigate(MobileToilet)
-                })
-            }
+            toiletRentalGraph(navController)
+
+//            composable<MobileToiletOnboarding> {
+//                MobileToiletOnboardingScreen(goBack = {
+//                    navController.popBackStack()
+//                }, goToNextPage = {
+//                    navController.navigate(ToiletRentalGraph)
+//                })
+//            }
 
             composable<MobileToilet> {
                 MobileToiletService(goBack = {

@@ -112,7 +112,8 @@ object DashboardNav
 @Serializable
 object EmployeeDashboardNav
 
-
+@Serializable
+object Feedback
 
 @Serializable
 data class ProductDetails(

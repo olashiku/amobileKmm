@@ -2,11 +2,16 @@ package com.exquisite.a_mobile_kmm.core.di
 
 import androidx.room.RoomDatabase
 import androidx.sqlite.driver.bundled.BundledSQLiteDriver
+import com.exquisite.a_mobile_kmm.core.analytics.AnalyticsProps
+import com.exquisite.a_mobile_kmm.core.analytics.AnalyticsProvider
+import com.exquisite.a_mobile_kmm.core.analytics.AnalyticsTracker
+import com.exquisite.a_mobile_kmm.core.analytics.NoOpAnalyticsProvider
 import com.exquisite.a_mobile_kmm.core.database.datastore.AMobileDataStore
 import com.exquisite.a_mobile_kmm.core.database.room.ALL_MIGRATIONS
 import com.exquisite.a_mobile_kmm.core.database.room.AppDatabase
 import com.exquisite.a_mobile_kmm.core.network.ApiConfig
 import com.exquisite.a_mobile_kmm.core.network.HttpClientFactory
+import com.exquisite.a_mobile_kmm.core.network.isDebugBuild
 import com.exquisite.a_mobile_kmm.feature.address.data.repository.AddressRepositoryImpl
 import com.exquisite.a_mobile_kmm.feature.address.domain.repository.AddressRepository
 import com.exquisite.a_mobile_kmm.feature.address.domain.usecase.CreateAddressUseCase
@@ -117,6 +122,18 @@ import com.exquisite.a_mobile_kmm.feature.mobile_toilet.presenter.event_toilet_c
 import com.exquisite.a_mobile_kmm.feature.mobile_toilet.presenter.mobile_toilet_event_toilet_form_two.EventToiletFormViewModel
 import com.exquisite.a_mobile_kmm.feature.mobile_toilet.presenter.mobile_toilet_event_form_one.MobileToiletEventFormOneViewModel
 import com.exquisite.a_mobile_kmm.feature.mobile_toilet.presenter.mobile_toilet_event_form_three.MobileToiletFormThreeViewModel
+import com.exquisite.a_mobile_kmm.feature.mobile_toilet.toilet_rental.data.repository.ToiletRentalRepositoryImpl
+import com.exquisite.a_mobile_kmm.feature.mobile_toilet.toilet_rental.domain.repository.ToiletRentalRepository
+import com.exquisite.a_mobile_kmm.feature.mobile_toilet.toilet_rental.domain.usecase.CompleteToiletRentalPaymentUseCase
+import com.exquisite.a_mobile_kmm.feature.mobile_toilet.toilet_rental.domain.usecase.GetOutsideLagosDestinationsUseCase
+import com.exquisite.a_mobile_kmm.feature.mobile_toilet.toilet_rental.domain.usecase.GetToiletAddonsUseCase
+import com.exquisite.a_mobile_kmm.feature.mobile_toilet.toilet_rental.domain.usecase.GetToiletLevelsUseCase
+import com.exquisite.a_mobile_kmm.feature.mobile_toilet.toilet_rental.domain.usecase.GetToiletQuoteUseCase
+import com.exquisite.a_mobile_kmm.feature.mobile_toilet.toilet_rental.domain.usecase.GetToiletZonesUseCase
+import com.exquisite.a_mobile_kmm.feature.mobile_toilet.toilet_rental.domain.usecase.InitToiletRentalPaymentUseCase
+import com.exquisite.a_mobile_kmm.feature.mobile_toilet.toilet_rental.presenter.ToiletRentalViewModel
+import com.exquisite.a_mobile_kmm.feature.mobile_toilet.toilet_rental.domain.usecase.RequestToiletPurchaseUseCase
+import com.exquisite.a_mobile_kmm.feature.mobile_toilet.toilet_rental.presenter.buy.ToiletPurchaseViewModel
 import com.exquisite.a_mobile_kmm.feature.order.data.repository.OrderRepositoryImpl
 import com.exquisite.a_mobile_kmm.feature.order.domain.repository.OrderRepository
 import com.exquisite.a_mobile_kmm.feature.order.domain.usecase.GetCustomerOrdersUseCase
@@ -148,6 +165,8 @@ import com.exquisite.a_mobile_kmm.feature.profile_and_settings.data.repository.P
 import com.exquisite.a_mobile_kmm.feature.profile_and_settings.domain.repository.ProfileRepository
 import com.exquisite.a_mobile_kmm.feature.profile_and_settings.domain.usecase.ChangePasswordUseCase
 import com.exquisite.a_mobile_kmm.feature.profile_and_settings.domain.usecase.EditProfileUseCase
+import com.exquisite.a_mobile_kmm.feature.profile_and_settings.domain.usecase.SubmitFeedbackUseCase
+import com.exquisite.a_mobile_kmm.feature.profile_and_settings.presenter.feedback.FeedbackViewModel
 import com.exquisite.a_mobile_kmm.feature.profile_and_settings.presenter.profile.ProfileViewModel
 import com.exquisite.a_mobile_kmm.feature.profile_and_settings.presenter.profile_form.ProfileFormViewModel
 import com.exquisite.a_mobile_kmm.feature.training.data.repository.TrainingRepositoryImpl
@@ -185,7 +204,17 @@ expect var platformModule: Module
 
 val sharedModule: Module = module {
 
-    single { HttpClientFactory.createHttpClient(get(), ApiConfig.BASE_URL, get()) }
+    // analytics
+    single {
+        AnalyticsTracker(
+            provider = getOrNull<AnalyticsProvider>() ?: NoOpAnalyticsProvider,
+            logEvents = isDebugBuild(),
+        ).apply {
+            registerSuperProperty(AnalyticsProps.ENVIRONMENT, if (isDebugBuild()) "debug" else "release")
+        }
+    }
+
+    single { HttpClientFactory.createHttpClient(get(), ApiConfig.BASE_URL, get(), get()) }
     single { AMobileDataStore(get()) }
 
     // data source
@@ -224,6 +253,7 @@ val sharedModule: Module = module {
     single<CleanersRegistrationRepository> { CleanersRegistrationRepositoryImpl(get()) }
     single<CleaningServiceRepository> { CleaningServiceRepositoryImpl(get(), get()) }
     single<MobileToiletRepository> { MobileToiletRepositoryImpl(get()) }
+    single<ToiletRentalRepository> { ToiletRentalRepositoryImpl(get()) }
     single<JanitorialRepository> { JanitorialRepositoryImpl(get()) }
     single<PestControlRepository> { PestControlRepositoryImpl(get()) }
     single<SepticRepository> { SepticRepositoryImpl(get()) }
@@ -236,7 +266,7 @@ val sharedModule: Module = module {
     single { InitRegisterUseCase(get()) }
     single { InitForgotPasswordUseCase(get()) }
     single { ResendOtpUseCase(get()) }
-    single { LoginUseCase(get(), get()) }
+    single { LoginUseCase(get(), get(), get()) }
     single { CompleteForgotPasswordUseCase(get()) }
     single { CompleteRegisterUseCase(get()) }
     single { ValidateOtpUseCase(get()) }
@@ -283,6 +313,14 @@ val sharedModule: Module = module {
     single { GetStandardToiletsListUseCase(get()) }
     single { GetEventTypeUseCase(get()) }
     single { CheckToiletAvailabilityUseCase(get()) }
+    single { GetToiletZonesUseCase(get()) }
+    single { GetToiletLevelsUseCase(get()) }
+    single { GetOutsideLagosDestinationsUseCase(get()) }
+    single { GetToiletAddonsUseCase(get()) }
+    single { GetToiletQuoteUseCase(get()) }
+    single { InitToiletRentalPaymentUseCase(get()) }
+    single { CompleteToiletRentalPaymentUseCase(get()) }
+    single { RequestToiletPurchaseUseCase(get()) }
     single { CreateJanitorialUseCase(get()) }
     single { RequestCommercialPestControlUseCase(get()) }
     single { GetServiceListUseCase(get()) }
@@ -301,6 +339,7 @@ val sharedModule: Module = module {
     single { DeleteAddressUseCase(get()) }
     single { EditProfileUseCase(get()) }
     single { ChangePasswordUseCase(get()) }
+    single { SubmitFeedbackUseCase(get()) }
     single { GetCustomerBalanceUseCase(get()) }
     single { GetCustomerTransactionsUseCase(get()) }
     single { InitTopUpAccountUseCase(get()) }
@@ -358,7 +397,10 @@ val sharedModule: Module = module {
     viewModel { TrainingCheckoutViewModel(get(), get(), get(), get()) }
     viewModel { MobileToiletEventFormOneViewModel(get()) }
     viewModel { MobileToiletFormThreeViewModel(get()) }
+    viewModel { ToiletRentalViewModel(get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { ToiletPurchaseViewModel(get()) }
     viewModel { ProfileViewModel(get()) }
+    viewModel { FeedbackViewModel(get()) }
 
     //employee view model
     viewModel { EmployeeHomeScreenViewModel(get(), get()) }

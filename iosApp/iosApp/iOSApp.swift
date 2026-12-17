@@ -7,17 +7,10 @@ class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil) -> Bool {
 
-        do {
-            print("🚀 Starting Koin initialization...")
-            InitKoinKt.doInitKoin()
-            print("✅ Koin initialized successfully")
-            return true
-        } catch {
-            print("❌ Koin initialization failed: \(error)")
-            print("❌ Error details: \(error.localizedDescription)")
-            // Return true to continue app launch and see the error
-            return true
-        }
+        // Koin start-up is not throwing. Analytics is passed in (nil = disabled when no API key is set).
+        InitKoinKt.doInitKoin(analyticsProvider: PostHogAnalyticsProvider.makeIfConfigured())
+        print("✅ Koin initialized")
+        return true
     }
 }
 @main

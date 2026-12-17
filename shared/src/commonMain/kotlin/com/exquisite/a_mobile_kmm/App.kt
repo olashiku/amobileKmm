@@ -10,6 +10,9 @@ import androidx.compose.runtime.setValue
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.exquisite.a_mobile_kmm.core.analytics.AnalyticsEvents
+import com.exquisite.a_mobile_kmm.core.analytics.AnalyticsProps
+import com.exquisite.a_mobile_kmm.core.analytics.AnalyticsTracker
 import com.exquisite.a_mobile_kmm.core.database.datastore.AMobileDataStore
 import com.exquisite.a_mobile_kmm.core.nav.AuthNav
 import com.exquisite.a_mobile_kmm.core.nav.AuthenticationNavigation
@@ -20,6 +23,7 @@ import com.exquisite.a_mobile_kmm.core.nav.EmployeeDashboardNavigation
 import com.exquisite.a_mobile_kmm.core.nav.Login
 import com.exquisite.a_mobile_kmm.core.nav.Splash
 import com.exquisite.a_mobile_kmm.core.theme.AMobileTheme
+import com.exquisite.a_mobile_kmm.core.update.AppUpdatePrompt
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
@@ -31,6 +35,19 @@ fun App() {
         val navController = rememberNavController()
         val scope = rememberCoroutineScope()
         val dataStore: AMobileDataStore = koinInject()
+        val analytics: AnalyticsTracker = koinInject()
+
+        fun logout(from: Any) {
+            scope.launch {
+                analytics.track(AnalyticsEvents.LOGGED_OUT)
+                analytics.reset()
+                dataStore.saveHasLoggedIn(false)
+                dataStore.saveRole("")
+                navController.navigate(AuthNav) {
+                    popUpTo(from) { inclusive = true }
+                }
+            }
+        }
 
         // Auth start destination - set once and stable
         val authStartDestination = remember { mutableStateOf<Any>(Splash) }
@@ -65,6 +82,21 @@ fun App() {
                 println("App: role: $role")
 
                 userRole = role
+
+                // Returning user: re-identify so this session is linked to their person profile
+                if (loggedIn && !role.isNullOrEmpty()) {
+                    val userId = dataStore.getUserId().first()
+                    if (userId.isNotBlank()) {
+                        analytics.identify(
+                            userId,
+                            mapOf(
+                                "email" to dataStore.getUserEmail().first(),
+                                "name" to dataStore.getCustomerName().first(),
+                                AnalyticsProps.ROLE to role,
+                            )
+                        )
+                    }
+                }
 
                 // Set auth start destination (for nested AuthenticationNavigation)
                 authStartDestination.value = when {
@@ -127,31 +159,17 @@ fun App() {
             }
             composable<DashboardNav> {
                 DashboardNavigation(
-                    onLogout = {
-                        scope.launch {
-                            dataStore.saveHasLoggedIn(false)
-                            dataStore.saveRole("")
-                            navController.navigate(AuthNav) {
-                                popUpTo(DashboardNav) { inclusive = true }
-                            }
-                        }
-                    }
+                    onLogout = { logout(DashboardNav) }
                 )
             }
 
             composable<EmployeeDashboardNav> {
                 EmployeeDashboardNavigation(
-                    onLogout = {
-                        scope.launch {
-                            dataStore.saveHasLoggedIn(false)
-                            dataStore.saveRole("")
-                            navController.navigate(AuthNav) {
-                                popUpTo(EmployeeDashboardNav) { inclusive = true }
-                            }
-                        }
-                    }
+                    onLogout = { logout(EmployeeDashboardNav) }
                 )
             }
         }
+
+        AppUpdatePrompt()
     }
 }

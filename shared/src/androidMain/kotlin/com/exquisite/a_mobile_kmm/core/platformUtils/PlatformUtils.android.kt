@@ -19,3 +19,5 @@ object KoinContextProvider : KoinComponent {
 
     fun getsContext(): Context = context
 }
+
+actual fun currentPlatformName(): String = "ANDROID"

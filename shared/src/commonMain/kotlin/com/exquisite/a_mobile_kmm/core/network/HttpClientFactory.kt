@@ -1,5 +1,8 @@
 package com.exquisite.a_mobile_kmm.core.network
 
+import com.exquisite.a_mobile_kmm.core.analytics.AnalyticsEvents
+import com.exquisite.a_mobile_kmm.core.analytics.AnalyticsProps
+import com.exquisite.a_mobile_kmm.core.analytics.AnalyticsTracker
 import com.exquisite.a_mobile_kmm.core.database.datastore.AMobileDataStore
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.HttpClientEngine
@@ -17,7 +20,9 @@ import io.ktor.client.plugins.plugin
 import io.ktor.client.request.headers
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
+import io.ktor.http.encodedPath
 import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.json.Json
 
@@ -25,7 +30,8 @@ object HttpClientFactory {
     fun createHttpClient(
         engine: HttpClientEngine,
         baseUrl: String,
-        dataStore: AMobileDataStore
+        dataStore: AMobileDataStore,
+        analytics: AnalyticsTracker? = null
     ): HttpClient {
 
 
@@ -64,10 +70,55 @@ object HttpClientFactory {
             httpClient.plugin(HttpSend).intercept { request ->
                 val token = dataStore.getAuthorization().first()
                 request.headers.append("Authorization", "Bearer $token")
-                execute(request)
+                if (analytics == null) return@intercept execute(request)
+
+                val endpoint = request.url.encodedPath.normalizeEndpoint()
+                val method = request.method.value
+                val call = try {
+                    execute(request)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Throwable) {
+                    analytics.track(
+                        AnalyticsEvents.API_NETWORK_FAILURE,
+                        mapOf(
+                            AnalyticsProps.ENDPOINT to endpoint,
+                            AnalyticsProps.METHOD to method,
+                            AnalyticsProps.ERROR_TYPE to (e::class.simpleName ?: "Unknown"),
+                        )
+                    )
+                    throw e
+                }
+                val status = call.response.status.value
+                if (status >= 400) {
+                    analytics.track(
+                        AnalyticsEvents.API_ERROR,
+                        mapOf(
+                            AnalyticsProps.ENDPOINT to endpoint,
+                            AnalyticsProps.METHOD to method,
+                            AnalyticsProps.STATUS_CODE to status,
+                        )
+                    )
+                }
+                call
             }
         }
     }
+
+    /**
+     * Replaces ID-like path segments (numbers, UUIDs, long tokens) with `:id` so endpoints group
+     * together in PostHog and no identifiers end up in analytics.
+     */
+    private fun String.normalizeEndpoint(): String =
+        split('/').joinToString("/") { segment ->
+            when {
+                segment.isEmpty() -> segment
+                segment.all { it.isDigit() } -> ":id"
+                segment.length >= 16 && segment.any { it.isDigit() } -> ":id"
+                segment.contains('@') -> ":id"
+                else -> segment
+            }
+        }
 
     /**
      * Creates an HTTP client with extended timeout settings for long-running operations.

@@ -80,7 +80,7 @@ fun ProfileScreen(
             "My Order",
             "My Wallet",
             "Address Book",
-            "Contact Us"
+            "Contact Us",
         )
     }
     val logoutItem = menuItems.find { it.isLogOut }
