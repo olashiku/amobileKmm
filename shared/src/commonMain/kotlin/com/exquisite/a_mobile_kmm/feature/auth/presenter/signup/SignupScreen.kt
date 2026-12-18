@@ -1,5 +1,6 @@
 package com.exquisite.a_mobile_kmm.feature.auth.presenter.signup
 
+import com.exquisite.a_mobile_kmm.core.theme.BrandColors
 import amobilekmm.shared.generated.resources.Res
 import amobilekmm.shared.generated.resources.back_arrow
 import amobilekmm.shared.generated.resources.email_icon
@@ -251,12 +252,12 @@ fun TermsAndConditions(goToTermsAndConditions: () -> Unit, isTermsClicked: (Bool
                         withStyle(style = SpanStyle(color = Color(0xFF232323))) {
                             append("I Agree with ")
                         }
-                        withStyle(style = SpanStyle(color = Color(0xFFF09103))) {
+                        withStyle(style = SpanStyle(color = BrandColors.Primary)) {
                             append("Terms & Condition ")
                         }
                     },
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Color(0xFFF09103),
+                    color = BrandColors.Primary,
                     modifier = Modifier.clickable {
                         goToTermsAndConditions()
                     }

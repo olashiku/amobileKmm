@@ -51,7 +51,9 @@ fun  PestControlScreen(goBack: () -> Unit,
             // Fixed Header
             FixedHeaderWithBackButton(
                 title = "Pest Control Service",
-                onBackClick = goBack
+                onBackClick = goBack,
+                step = 1,
+                totalSteps = if (selectedCleaningOption == "commercial") 2 else 5
             )
 
             // Scrollable Content

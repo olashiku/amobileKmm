@@ -199,8 +199,10 @@ fun SepticCommercialFormScreen(
         Column {
             // Fixed Header
             FixedHeaderWithBackButton(
-                title = "Commercial Pest Control",
-                onBackClick = goBack
+                title = "Commercial Septic Request",
+                onBackClick = goBack,
+                step = 2,
+                totalSteps = 2
             )
 
             // Scrollable Content

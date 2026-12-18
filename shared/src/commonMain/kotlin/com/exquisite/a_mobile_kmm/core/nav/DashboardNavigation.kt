@@ -1,5 +1,6 @@
 package com.exquisite.a_mobile_kmm.core.nav
 
+import com.exquisite.a_mobile_kmm.core.theme.BrandColors
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -1070,11 +1071,11 @@ fun BottomBar(navController: NavHostController) {
                     }
                 },
                 colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = colorsPalette.titleLabelColor,
-                    selectedTextColor = colorsPalette.titleLabelColor,
+                    selectedIconColor = BrandColors.Primary,
+                    selectedTextColor = BrandColors.Primary,
                     unselectedIconColor = colorsPalette.textGray,
                     unselectedTextColor = colorsPalette.textGray,
-                    indicatorColor = colorsPalette.captionColor
+                    indicatorColor = BrandColors.PrimarySoft
                 )
             )
         }

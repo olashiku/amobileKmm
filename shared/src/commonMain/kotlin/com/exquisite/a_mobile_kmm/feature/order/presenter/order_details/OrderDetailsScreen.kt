@@ -1,5 +1,6 @@
 package com.exquisite.a_mobile_kmm.feature.order.presenter.order_details
 
+import com.exquisite.a_mobile_kmm.core.theme.BrandColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -171,7 +172,7 @@ fun OrderDetailsScreen(
                         }
                     },
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = Color(0xFFF29100)
+                        containerColor = BrandColors.Primary
                     ),
                     shape = RoundedCornerShape(16.dp),
                     modifier = Modifier
@@ -311,13 +312,13 @@ private fun OrderItemsCard(order: CustomerOrder) {
                 Text(
                     text = "Total Amount",
                     style = getPoppinsBold16(),
-                    color = Color(0xFFF29100)
+                    color = BrandColors.Primary
                 )
 
                 Text(
                     text = "₦${(order.order.totalAmount ?: (order.order.amount+ order.order.taxAmount+ shipping)).formatBalance()}",
                     style = getPoppinsBold16(),
-                    color = Color(0xFFF29100)
+                    color = BrandColors.Primary
                 )
             }
         }
@@ -451,7 +452,7 @@ private fun ShippingCard(
                         style = getPoppinsBold13().copy(
                             fontFamily = FontFamily.Monospace
                         ),
-                        color = Color(0xFFF29100)
+                        color = BrandColors.Primary
                     )
                 }
             }
@@ -494,7 +495,7 @@ private fun InfoListItem(text: String) {
         Text(
             text = "•",
             style = getPoppinsMedium12(),
-            color = Color(0xFFF29100),
+            color = BrandColors.Primary,
             fontWeight = FontWeight.Bold
         )
 

@@ -1,5 +1,6 @@
 package com.exquisite.a_mobile_kmm.feature.employee.presenter.booking
 
+import com.exquisite.a_mobile_kmm.core.theme.BrandColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -179,7 +180,7 @@ fun BookingsListScreen(
                                 contentAlignment = Alignment.Center
                             ) {
                                 CircularProgressIndicator(
-                                    color = Color(0xFFF09103),
+                                    color = BrandColors.Primary,
                                     modifier = Modifier.size(32.dp)
                                 )
                             }
@@ -328,7 +329,7 @@ fun BookingItems(
 //                            .size(24.dp)
 //                            .background(
 //                                color = if (customerBooking.paymentStatus == "PAYMENT_COMPLETED")
-//                                    Color(0xFFF09103) else Color(0xFFE8E4DD),
+//                                    BrandColors.Primary else Color(0xFFE8E4DD),
 //                                shape = CircleShape
 //                            )
 //                    ) {
@@ -357,7 +358,7 @@ fun BookingItems(
 //                    Text(
 //                        text = "₦${formatAmount(amount)}",
 //                        style = getPoppinsSemiBold18(),
-//                        color = Color(0xFFF09103)
+//                        color = BrandColors.Primary
 //                    )
 //                }
 //            }
@@ -393,7 +394,7 @@ private fun getServiceStatusColor(status: String?): Color {
     return when (status) {
         "REQUEST_PENDING", "REQUEST_RECEIVED" -> Color(0xFF64748B) // Gray - Pending
         "REQUEST_CONFIRMED" -> Color(0xFF3498DB) // Blue - Confirmed
-        "AGENT_DEPLOYED" -> Color(0xFFF29100) // Orange - In Progress
+        "AGENT_DEPLOYED" -> BrandColors.Primary // Orange - In Progress
         "JOB_COMPLETED" -> Color(0xFF10B981) // Green - Completed
         "CANCELLED" -> Color(0xFFF44336) // Red - Cancelled
         else -> Color(0xFF64748B) // Default gray

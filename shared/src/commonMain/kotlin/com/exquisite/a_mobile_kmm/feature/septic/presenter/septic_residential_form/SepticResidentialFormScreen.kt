@@ -86,7 +86,9 @@ fun SepticResidentialFormScreen(
             // Fixed Header
             FixedHeaderWithBackButton(
                 title = "Residential Septic Request",
-                onBackClick = goBack
+                onBackClick = goBack,
+                step = 2,
+                totalSteps = 5
             )
 
             // Scrollable Content

@@ -136,8 +136,10 @@ fun DeepCleaningCheckoutScreen(
         Column(modifier = Modifier.fillMaxSize()) {
             // Fixed Header
             FixedHeaderWithBackButton(
-                title = "Deep Cleaning  Checkout",
-                onBackClick = goBack
+                title = "Deep Cleaning Checkout",
+                onBackClick = goBack,
+                step = 5,
+                totalSteps = 5
             )
 
             // Scrollable Content

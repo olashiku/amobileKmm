@@ -1,5 +1,6 @@
 package com.exquisite.a_mobile_kmm.feature.home_and_ecommerce.presenter.checkout_list
 
+import com.exquisite.a_mobile_kmm.core.theme.BrandColors
 import amobilekmm.shared.generated.resources.Res
 import amobilekmm.shared.generated.resources.back_arrow
 import amobilekmm.shared.generated.resources.no_address_icon
@@ -155,7 +156,7 @@ fun CheckoutListScreen(
                                 Text(
                                     text = "Change",
                                     style = getPoppinsMedium14(),
-                                    color = Color(0xFFF09103),
+                                    color = BrandColors.Primary,
                                     modifier = Modifier.clickable {
                                         addNewAddress.invoke()
                                     }
@@ -185,7 +186,7 @@ fun CheckoutListScreen(
                         Text(
                             text = "Add New Address",
                             style = getPoppinsMedium16(),
-                            color = Color(0xFFF09103),
+                            color = BrandColors.Primary,
                             modifier = modifier.padding(20.dp).clickable {
                                 addNewAddress.invoke()
                             })

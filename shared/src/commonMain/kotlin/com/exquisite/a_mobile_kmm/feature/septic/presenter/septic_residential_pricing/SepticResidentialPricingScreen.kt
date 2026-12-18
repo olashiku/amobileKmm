@@ -1,5 +1,6 @@
 package com.exquisite.a_mobile_kmm.feature.septic.presenter.septic_residential_pricing
 
+import com.exquisite.a_mobile_kmm.core.theme.BrandColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -52,7 +53,9 @@ fun  SepticResidentialPricingScreen(septicTruckSizeModel: SepticTruckSizeModel, 
             // Fixed Header
             FixedHeaderWithBackButton(
                 title = "Residential Septic Request Pricing",
-                onBackClick = goBack
+                onBackClick = goBack,
+                step = 3,
+                totalSteps = 5
             )
 
             // Scrollable Content
@@ -109,7 +112,7 @@ fun  SepticResidentialPricingScreen(septicTruckSizeModel: SepticTruckSizeModel, 
 
                             Text(text = "₦${septicTruckSizeModel.price.formatBalance()}",
                                 style = getPoppinsBold32(),
-                                color = Color(0xFFF29100))
+                                color = BrandColors.Primary)
                             Spacer(modifier = modifier.height(24.dp))
                         }
 

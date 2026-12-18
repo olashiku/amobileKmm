@@ -1,5 +1,6 @@
 package com.exquisite.a_mobile_kmm.core.screen_components
 
+import com.exquisite.a_mobile_kmm.core.theme.BrandColors
 import amobilekmm.shared.generated.resources.Res
 import amobilekmm.shared.generated.resources.empty_state_list
 import amobilekmm.shared.generated.resources.hide_password
@@ -133,7 +134,7 @@ fun LineButton(text: String, onClick: () -> Unit,textColor : Color= Color(0xFFFF
         modifier = modifier
             .fillMaxWidth()
             .height(56.dp)
-            .border(0.5.dp, Color(0xFFF09103), RoundedCornerShape(10.dp))
+            .border(0.5.dp, BrandColors.Primary, RoundedCornerShape(10.dp))
     ) {
         Spacer(modifier = Modifier.width(16.dp))
         Text(
@@ -154,7 +155,7 @@ fun LineButtonBlackText(text: String, onClick: () -> Unit, modifier: Modifier = 
         modifier = modifier
             .fillMaxWidth()
             .height(56.dp)
-            .border(0.5.dp, Color(0xFFF09103), RoundedCornerShape(10.dp))
+            .border(0.5.dp, BrandColors.Primary, RoundedCornerShape(10.dp))
     ) {
         Spacer(modifier = Modifier.width(16.dp))
         Text(
@@ -239,8 +240,8 @@ fun QuantityCounter(
 fun PrimaryButtonWithIcon(text: String,image:DrawableResource, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val gradientBrush = Brush.horizontalGradient(
         colors = listOf(
-            Color(0xFFF09103),
-            Color(0xFFF09103)
+            BrandColors.Primary,
+            BrandColors.Primary
         )
     )
 
@@ -271,8 +272,8 @@ fun PrimaryButtonWithIcon(text: String,image:DrawableResource, onClick: () -> Un
 fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val gradientBrush = Brush.horizontalGradient(
         colors = listOf(
-            Color(0xFFF09103),
-            Color(0xFFF09103)
+            BrandColors.Primary,
+            BrandColors.Primary
         )
     )
 
@@ -691,7 +692,7 @@ fun PrimaryCheckBox(
         Text(
             text = text,
             style = MaterialTheme.typography.bodyMedium,
-            color = Color(0xFFF09103),
+            color = BrandColors.Primary,
             modifier = modifier.clickable { isChecked.value = !isChecked.value }
         )
     }
@@ -854,7 +855,7 @@ fun EmptyState(title: String, body: String,imageDrawable: DrawableResource = Res
 
 @Composable
 fun Banner(
-    bannerColor: Color = Color(0xFFF09103),
+    bannerColor: Color = BrandColors.Primary,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit
 ) {
@@ -1008,7 +1009,7 @@ fun GenericAlertModal(
                 },
                 shape = RoundedCornerShape(25.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFFF09103)
+                    containerColor = BrandColors.Primary
                 ),
                 modifier = Modifier.fillMaxWidth().height(56.dp).let {
                     if (primaryButton.borderColor != null) {
@@ -1125,10 +1126,10 @@ fun DateCard(
             .width(64.dp)
             .height(74.dp)
             .clip(RoundedCornerShape(16.dp))
-            .background(if (isSelected) Color(0xFFF29100) else Color.White)
+            .background(if (isSelected) BrandColors.Primary else Color.White)
             .border(
                 width = 1.dp,
-                color = if (isSelected) Color(0xFFF29100) else Color(0xFFE2E8F0),
+                color = if (isSelected) BrandColors.Primary else Color(0xFFE2E8F0),
                 shape = RoundedCornerShape(16.dp)
             )
             .clickable { onClick() },
@@ -1226,7 +1227,7 @@ fun TimeSlotGrid(
                 modifier = Modifier
                     .clip(RoundedCornerShape(8.dp))
                     .background(if (isSelected) Color(0xFFFFF7ED) else Color.White)
-                    .border(1.dp, if (isSelected) Color(0xFFF29100) else Color(0xFFE2E8F0), RoundedCornerShape(8.dp))
+                    .border(1.dp, if (isSelected) BrandColors.Primary else Color(0xFFE2E8F0), RoundedCornerShape(8.dp))
                     .clickable { onTimeSelected(time) }
                     .padding(horizontal = 20.dp, vertical = 12.dp),
                 contentAlignment = Alignment.Center
@@ -1234,7 +1235,7 @@ fun TimeSlotGrid(
                 Text(
                     text = time,
                     style = getPoppinsMedium18(),
-                    color = if (isSelected) Color(0xFFF29100) else Color(0xFF1E293B)
+                    color = if (isSelected) BrandColors.Primary else Color(0xFF1E293B)
                 )
             }
         }
@@ -1378,7 +1379,7 @@ fun ImageItem(
             Icon(
                 imageVector = Icons.Filled.Close,
                 contentDescription = "Remove image",
-                tint = Color(0xFFF09103),
+                tint = BrandColors.Primary,
                 modifier = Modifier.size(14.dp)
             )
         }

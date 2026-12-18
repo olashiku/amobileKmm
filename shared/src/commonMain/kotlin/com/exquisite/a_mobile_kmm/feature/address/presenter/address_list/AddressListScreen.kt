@@ -1,5 +1,6 @@
 package com.exquisite.a_mobile_kmm.feature.address.presenter.address_list
 
+import com.exquisite.a_mobile_kmm.core.theme.BrandColors
 import amobilekmm.shared.generated.resources.Res
 import amobilekmm.shared.generated.resources.*
 import androidx.compose.foundation.Image
@@ -134,11 +135,11 @@ fun AddressListScreen(
                 shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.outlinedButtonColors(
                     containerColor = Color.Transparent,
-                    contentColor = Color(0xFFF29100)
+                    contentColor = BrandColors.Primary
                 ),
                 border = BorderStroke(
                     width = 1.5.dp,
-                    color = Color(0xFFF29100)
+                    color = BrandColors.Primary
                 )
             ) {
                 Icon(
@@ -150,7 +151,7 @@ fun AddressListScreen(
                 Text(
                     text = "Add New Address",
                     style = getPoppinsSemiBold16(),
-                    color = Color(0xFFF29100)
+                    color = BrandColors.Primary
                 )
             }
 
@@ -242,7 +243,7 @@ private fun AddressItem(
     modifier: Modifier = Modifier
 ) {
     val isSelected = address.isSelected
-    val borderColor = if (isSelected) Color(0xFFF29100) else Color(0xFFE2E8F0)
+    val borderColor = if (isSelected) BrandColors.Primary else Color(0xFFE2E8F0)
     val backgroundColor = if (isSelected) Color(0xFFFFF8ED) else Color.White
 
     Box(
@@ -272,11 +273,11 @@ private fun AddressItem(
                         .size(24.dp)
                         .border(
                             width = 2.dp,
-                            color = if (isSelected) Color(0xFFF29100) else Color(0xFFCBD5E1),
+                            color = if (isSelected) BrandColors.Primary else Color(0xFFCBD5E1),
                             shape = CircleShape
                         )
                         .background(
-                            color = if (isSelected) Color(0xFFF29100) else Color.Transparent,
+                            color = if (isSelected) BrandColors.Primary else Color.Transparent,
                             shape = CircleShape
                         ),
                     contentAlignment = Alignment.Center
@@ -428,7 +429,7 @@ private fun ShowModal(address: String, yesAction: () -> Unit, noAction: () -> Un
                 },
                 shape = RoundedCornerShape(25.dp),
                 colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFFF09103)
+                    containerColor = BrandColors.Primary
                 ),
                 modifier = Modifier.fillMaxWidth().height(56.dp)
             ) {

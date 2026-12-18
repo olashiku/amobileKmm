@@ -1,5 +1,6 @@
 package com.exquisite.a_mobile_kmm.feature.profile_and_settings.presenter.profile_form
 
+import com.exquisite.a_mobile_kmm.core.theme.BrandColors
 import amobilekmm.shared.generated.resources.Res
 import amobilekmm.shared.generated.resources.success_icon
 import amobilekmm.shared.generated.resources.warning_icon
@@ -323,7 +324,7 @@ fun ProfileFormScreen(
                             .size(32.dp)
                             .align(Alignment.BottomEnd)
                             .shadow(4.dp, CircleShape)
-                            .background(Color(0xFFF29100), CircleShape)
+                            .background(BrandColors.Primary, CircleShape)
                             .border(3.dp, Color.White, CircleShape)
                             .clickable {
                                 // TODO: Implement image picker
@@ -402,7 +403,7 @@ fun ProfileFormScreen(
                                 colors = OutlinedTextFieldDefaults.colors(
                                     focusedContainerColor = Color(0xFFF6F6F6),
                                     unfocusedContainerColor = Color(0xFFF6F6F6),
-                                    focusedBorderColor = Color(0xFFF29100),
+                                    focusedBorderColor = BrandColors.Primary,
                                     unfocusedBorderColor = Color(0xFFE2E8F0)
                                 ),
                                 modifier = Modifier
@@ -469,7 +470,7 @@ fun ProfileFormScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         CircularProgressIndicator(
-                            color = Color(0xFFF29100),
+                            color = BrandColors.Primary,
                             modifier = Modifier.size(24.dp)
                         )
                     }
@@ -526,7 +527,7 @@ fun ProfileFormScreen(
                 message = imageUploadError ?: "Failed to upload image.",
                 primaryButton = ModalButton(
                     text = "Retry",
-                    backgroundColor = Color(0xFFF29100),
+                    backgroundColor = BrandColors.Primary,
                     action = {
                         imageByte?.let { viewModel.uploadImage(it, generateImageFileName(it)) }
                         imageUploadError = null

@@ -65,6 +65,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.exquisite.a_mobile_kmm.core.theme.BrandColors
 import com.exquisite.a_mobile_kmm.core.theme.getPoppinsBold12
 import com.exquisite.a_mobile_kmm.core.theme.getPoppinsBold14
 import com.exquisite.a_mobile_kmm.core.theme.getPoppinsBold16
@@ -90,12 +91,12 @@ import kotlin.time.Instant
 
 /** Design tokens from the rental redesign. */
 object RentalColors {
-    val Brand = Color(0xFFD94E0A)
-    val BrandHover = Color(0xFFBD4205)
-    val BrandBright = Color(0xFFF97316)
-    val BrandTint = Color(0xFFFFF7ED)
-    val BrandSoft = Color(0xFFFFEDD5)
-    val BrandBorder = Color(0xFFFDBA74)
+    val Brand = BrandColors.Primary
+    val BrandHover = BrandColors.PrimaryDark
+    val BrandBright = BrandColors.PrimaryBright
+    val BrandTint = BrandColors.PrimaryTint
+    val BrandSoft = BrandColors.PrimarySoft
+    val BrandBorder = BrandColors.PrimaryBorder
     val AppBackground = Color(0xFFF8FAFC)
     val Surface = Color(0xFFFFFFFF)
     val TextPrimary = Color(0xFF0F172A)

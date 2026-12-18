@@ -1,5 +1,6 @@
 package com.exquisite.a_mobile_kmm.feature.auth.presenter.login
 
+import com.exquisite.a_mobile_kmm.core.theme.BrandColors
 import amobilekmm.shared.generated.resources.Res
 import amobilekmm.shared.generated.resources.auth_logo
 import amobilekmm.shared.generated.resources.email_icon
@@ -183,7 +184,7 @@ fun LoginScreen(
                     withStyle(style = SpanStyle(color = Color(0xFF252525))) {
                         append(Strings.Auth.NO_ACCOUNT)
                     }
-                    withStyle(style = SpanStyle(color = Color(0xFFF09103))) {
+                    withStyle(style = SpanStyle(color = BrandColors.Primary)) {
                         append(Strings.Auth.SIGNUP)
                     }
                 },
@@ -237,7 +238,7 @@ fun RememberMeAndForgotPassword(
         Text(
             text = Strings.Auth.FORGOT_PASSWORD,
             style = MaterialTheme.typography.bodyMedium,
-            color = Color(0xFFF09103),
+            color = BrandColors.Primary,
             modifier = Modifier.clickable {
                 goToForgotPassword()
             }

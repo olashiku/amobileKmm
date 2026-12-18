@@ -1,5 +1,6 @@
 package com.exquisite.a_mobile_kmm.feature.pest_control.presenter.pest_control_price
 
+import com.exquisite.a_mobile_kmm.core.theme.BrandColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -56,7 +57,9 @@ fun PestControlPriceScreen(amount: String,uniqueRef: String, pestControlResident
             // Fixed Header
             FixedHeaderWithBackButton(
                 title = "Residential Pest Control Pricing",
-                onBackClick = goBack
+                onBackClick = goBack,
+                step = 3,
+                totalSteps = 5
             )
 
             // Scrollable Content
@@ -98,7 +101,7 @@ fun PestControlPriceScreen(amount: String,uniqueRef: String, pestControlResident
 
                             Text(text = "₦${amount.toDouble().formatBalance()}",
                                 style = getPoppinsBold32(),
-                                color = Color(0xFFF29100))
+                                color = BrandColors.Primary)
                             Spacer(modifier = modifier.height(24.dp))
                         }
 

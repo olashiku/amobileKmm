@@ -142,7 +142,9 @@ fun SepticResidentialCheckoutScreen(
             // Fixed Header
             FixedHeaderWithBackButton(
                 title = "Residential Septic Request Checkout",
-                onBackClick = goBack
+                onBackClick = goBack,
+                step = 5,
+                totalSteps = 5
             )
 
             // Scrollable Content

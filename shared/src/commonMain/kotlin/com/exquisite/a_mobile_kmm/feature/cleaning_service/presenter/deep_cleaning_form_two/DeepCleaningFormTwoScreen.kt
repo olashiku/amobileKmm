@@ -193,7 +193,9 @@ fun DeepCleaningFormTwoScreen(
             // Fixed Header
             FixedHeaderWithBackButton(
                 title = "Booking Details",
-                onBackClick = goBack
+                onBackClick = goBack,
+                step = 4,
+                totalSteps = 5
             )
 
             // Scrollable Content

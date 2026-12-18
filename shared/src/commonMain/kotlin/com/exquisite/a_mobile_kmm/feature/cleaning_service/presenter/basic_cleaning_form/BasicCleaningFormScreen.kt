@@ -128,7 +128,9 @@ fun BasicCleaningFormScreen(
             // Fixed Header
             FixedHeaderWithBackButton(
                 title = "Basic Cleaning",
-                onBackClick = goBack
+                onBackClick = goBack,
+                step = 2,
+                totalSteps = 5
             )
 
             // Scrollable Content

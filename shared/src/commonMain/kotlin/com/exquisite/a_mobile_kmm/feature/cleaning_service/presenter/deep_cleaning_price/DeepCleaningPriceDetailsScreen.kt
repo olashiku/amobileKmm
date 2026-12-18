@@ -1,5 +1,6 @@
 package com.exquisite.a_mobile_kmm.feature.cleaning_service.presenter.deep_cleaning_price
 
+import com.exquisite.a_mobile_kmm.core.theme.BrandColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -61,7 +62,9 @@ fun DeepCleaningPriceDetailsScreen(
             // Fixed Header
             FixedHeaderWithBackButton(
                 title = "Deep Cleaning Summary",
-                onBackClick = goBack
+                onBackClick = goBack,
+                step = 3,
+                totalSteps = 5
             )
 
             // Scrollable Content
@@ -118,7 +121,7 @@ fun DeepCleaningPriceDetailsScreen(
 
                             Text(text = "₦${cleaningPriceModel.amount.formatBalance()}",
                                 style = getPoppinsBold32(),
-                                color = Color(0xFFF29100))
+                                color = BrandColors.Primary)
                             Spacer(modifier = modifier.height(24.dp))
                         }
 

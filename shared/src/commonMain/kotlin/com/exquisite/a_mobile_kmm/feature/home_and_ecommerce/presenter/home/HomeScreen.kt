@@ -1,5 +1,6 @@
 package com.exquisite.a_mobile_kmm.feature.home_and_ecommerce.presenter.home
 
+import com.exquisite.a_mobile_kmm.core.theme.BrandColors
 import amobilekmm.shared.generated.resources.Res
 import amobilekmm.shared.generated.resources.avatar_line
 import amobilekmm.shared.generated.resources.cart_icon
@@ -424,7 +425,7 @@ fun ProductGrid(
             )
             Text(
                 text = "View all",
-                color = Color(0xFFF09103),
+                color = BrandColors.Primary,
                 style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier.clickable {
                     goToProductListing.invoke(category.categoryId, category.category)
@@ -564,7 +565,7 @@ fun ProdItem(
                         Text(
                             text = "₦${product.product?.price?.formatBalance()}",
                             style = getPoppinsBold16(),
-                            color = Color(0xFFF29100)
+                            color = BrandColors.Primary
                         )
 
                         // Stock Status Text
@@ -594,7 +595,7 @@ fun ProdItem(
                     if (!isOutOfStock) {
                         Surface(
                             modifier = Modifier.size(36.dp),
-                            color = Color(0xFFF29100),
+                            color = BrandColors.Primary,
                             shape = CircleShape,
                             shadowElevation = 2.dp
                         ) {
@@ -652,7 +653,7 @@ fun CleanersRecruitmentBanner(
                 // Icon container
                 Surface(
                     modifier = Modifier.size(56.dp),
-                    color = Color(0xFFF29100),
+                    color = BrandColors.Primary,
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Box(
@@ -687,7 +688,7 @@ fun CleanersRecruitmentBanner(
             // Right section: Arrow button
             Surface(
                 modifier = Modifier.size(40.dp),
-                color = Color(0xFFF29100),
+                color = BrandColors.Primary,
                 shape = CircleShape
             ) {
                 Box(

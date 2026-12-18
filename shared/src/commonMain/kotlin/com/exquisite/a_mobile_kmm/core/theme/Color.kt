@@ -8,11 +8,30 @@ import androidx.compose.ui.graphics.Color
 
 internal val Seed = Color(0xD4A574)
 
+/**
+ * App brand palette. Use these instead of hardcoded hex values so the brand colour
+ * can be changed in one place.
+ */
+object BrandColors {
+    /** Primary brand orange: buttons, selected states, prices, links. */
+    val Primary = Color(0xFFD94E0A)
+    /** Darker shade for pressed states and emphasis text. */
+    val PrimaryDark = Color(0xFFBD4205)
+    /** Brighter shade, used at the end of gradients. */
+    val PrimaryBright = Color(0xFFF97316)
+    /** Soft fill for selected icon backgrounds and chips. */
+    val PrimarySoft = Color(0xFFFFEDD5)
+    /** Very light background tint. */
+    val PrimaryTint = Color(0xFFFFF7ED)
+    /** Light border. */
+    val PrimaryBorder = Color(0xFFFDBA74)
+}
 
-internal val PrimaryLight = Color(0xFF485F84)
+
+internal val PrimaryLight = Color(0xFFD94E0A)
 internal val OnPrimaryLight = Color(0xFFFFFFFF)
-internal val PrimaryContainerLight = Color(0xFFD5E3FF)
-internal val OnPrimaryContainerLight = Color(0xFF30476A)
+internal val PrimaryContainerLight = Color(0xFFFFEDD5)
+internal val OnPrimaryContainerLight = Color(0xFF7C2D12)
 internal val SecondaryLight = Color(0xFF2B6485)
 internal val OnSecondaryLight = Color(0xFFFFFFFF)
 internal val SecondaryContainerLight = Color(0xFFC7E7FF)
@@ -36,7 +55,7 @@ internal val OutlineVariantLight = Color(0xFFC0C9BE)
 internal val ScrimLight = Color(0xFF000000)
 internal val InverseSurfaceLight = Color(0xFF2F3131)
 internal val InverseOnSurfaceLight = Color(0xFFF0F1F1)
-internal val InversePrimaryLight = Color(0xFFB0C7F1)
+internal val InversePrimaryLight = Color(0xFFFDBA74)
 internal val SurfaceDimLight = Color(0xFFDADADA)
 internal val SurfaceBrightLight = Color(0xFFF9F9F9)
 internal val SurfaceContainerLowestLight = Color(0xFFFFFFFF)
@@ -45,9 +64,9 @@ internal val SurfaceContainerLight = Color(0xFFEEEEEE)
 internal val SurfaceContainerHighLight = Color(0xFFE8E8E8)
 internal val SurfaceContainerHighestLight = Color(0xFFE2E2E2)
 
-internal val PrimaryDark = Color(0xFFB0C7F1)
-internal val OnPrimaryDark = Color(0xFF183153)
-internal val PrimaryContainerDark = Color(0xFF30476A)
+internal val PrimaryDark = Color(0xFFF97316)
+internal val OnPrimaryDark = Color(0xFFFFFFFF)
+internal val PrimaryContainerDark = Color(0xFF7C2D12)
 internal val OnPrimaryContainerDark = Color(0xFFD5E3FF)
 internal val SecondaryDark = Color(0xFF98CDF2)
 internal val OnSecondaryDark = Color(0xFF00344C)
@@ -72,7 +91,7 @@ internal val OutlineVariantDark = Color(0xFF404941)
 internal val ScrimDark = Color(0xFF000000)
 internal val InverseSurfaceDark = Color(0xFFE2E2E2)
 internal val InverseOnSurfaceDark = Color(0xFF2F3131)
-internal val InversePrimaryDark = Color(0xFF485F84)
+internal val InversePrimaryDark = Color(0xFFD94E0A)
 internal val SurfaceDimDark = Color(0xFF121414)
 internal val SurfaceBrightDark = Color(0xFF37393A)
 internal val SurfaceContainerLowestDark = Color(0xFF0C0F0F)

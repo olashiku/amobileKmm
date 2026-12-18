@@ -97,7 +97,9 @@ fun CleaningServiceScreen(
             // Fixed Header
             FixedHeaderWithBackButton(
                 title = "Cleaning Service",
-                onBackClick = goBack
+                onBackClick = goBack,
+                step = 1,
+                totalSteps = 5
             )
 
             // Scrollable Content

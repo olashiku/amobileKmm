@@ -1,5 +1,6 @@
 package com.exquisite.a_mobile_kmm.feature.auth.presenter.upload_image
 
+import com.exquisite.a_mobile_kmm.core.theme.BrandColors
 import amobilekmm.shared.generated.resources.Res
 import amobilekmm.shared.generated.resources.avatar_line
 import amobilekmm.shared.generated.resources.back_arrow
@@ -152,7 +153,7 @@ fun UploadImageScreen(
             Text(
                 text = "Skip",
                 style = MaterialTheme.typography.bodyLarge,
-                color = Color(0xFFF09103),
+                color = BrandColors.Primary,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.clickable {
                     uploadImageViewModel.completeProfile(uploadImage.password,uploadImage.uniqueRef,uploadImage.otp,imageUrl)

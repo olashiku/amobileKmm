@@ -1,5 +1,6 @@
 package com.exquisite.a_mobile_kmm.feature.mobile_toilet.presenter.mobile_toilet_pricing
 
+import com.exquisite.a_mobile_kmm.core.theme.BrandColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -117,7 +118,7 @@ fun MobileToiletPricingScreen(
                             Text(
                                 text = "₦${toiletPriceModel.totalAmount.formatBalance()}",
                                 style = getPoppinsBold32(),
-                                color = Color(0xFFF29100)
+                                color = BrandColors.Primary
                             )
                             Spacer(modifier = modifier.height(24.dp))
                         }

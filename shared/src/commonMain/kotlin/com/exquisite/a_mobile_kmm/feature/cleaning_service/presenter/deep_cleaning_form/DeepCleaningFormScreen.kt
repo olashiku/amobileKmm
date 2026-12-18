@@ -159,7 +159,9 @@ fun DeepCleaningFormScreen(
             // Fixed Header
             FixedHeaderWithBackButton(
                 title = "Deep Cleaning",
-                onBackClick = goBack
+                onBackClick = goBack,
+                step = 2,
+                totalSteps = 5
             )
 
             // Scrollable Content

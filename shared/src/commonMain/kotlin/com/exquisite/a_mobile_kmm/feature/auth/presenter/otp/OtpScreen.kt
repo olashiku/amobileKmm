@@ -1,5 +1,6 @@
 package com.exquisite.a_mobile_kmm.feature.auth.presenter.otp
 
+import com.exquisite.a_mobile_kmm.core.theme.BrandColors
 import amobilekmm.shared.generated.resources.Res
 import amobilekmm.shared.generated.resources.back_arrow
 import androidx.compose.foundation.Image
@@ -160,7 +161,7 @@ fun OtpScreen(
             Text(
                 text = "Resend Code",
                 style = MaterialTheme.typography.bodySmall,
-                color = Color(0xFFF09103),
+                color = BrandColors.Primary,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.clickable {
                     viewModel.resendOtp(otp.uniqueRef)

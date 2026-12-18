@@ -133,7 +133,9 @@ fun BasicCleaningCheckoutScreen(
             // Fixed Header
             FixedHeaderWithBackButton(
                 title = "Basic Cleaning Checkout",
-                onBackClick = goBack
+                onBackClick = goBack,
+                step = 5,
+                totalSteps = 5
             )
 
             // Scrollable Content

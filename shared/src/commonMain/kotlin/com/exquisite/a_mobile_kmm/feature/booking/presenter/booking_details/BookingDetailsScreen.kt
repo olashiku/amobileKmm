@@ -1,5 +1,6 @@
 package com.exquisite.a_mobile_kmm.feature.booking.presenter.booking_details
 
+import com.exquisite.a_mobile_kmm.core.theme.BrandColors
 import amobilekmm.shared.generated.resources.Res
 import amobilekmm.shared.generated.resources.success_icon
 import androidx.compose.foundation.background
@@ -139,7 +140,7 @@ fun BookingDetailsScreen(
                         .fillMaxWidth()
                         .padding(20.dp),
                     shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF09103))
+                    colors = ButtonDefaults.buttonColors(containerColor = BrandColors.Primary)
                 ) {
                     Text(
                         "Write a review",
@@ -262,7 +263,7 @@ private fun CleaningBookingDetailsContent(
     val statusColor = when (customerBooking.serviceStatus) {
         "REQUEST_PENDING", "REQUEST_RECEIVED" -> Color(0xFF94A3B8) // Gray - Pending
         "REQUEST_CONFIRMED" -> Color(0xFF3498DB) // Blue - Confirmed
-        "AGENT_DEPLOYED" -> Color(0xFFF09103) // Orange - In Progress
+        "AGENT_DEPLOYED" -> BrandColors.Primary // Orange - In Progress
         "JOB_COMPLETED" -> Color(0xFF10B981) // Green - Completed
         else -> Color(0xFF94A3B8) // Default gray
     }
@@ -720,13 +721,13 @@ private fun DeepCleaningBookingDetailsContent(
     modifier: Modifier = Modifier
 ) {
     // Primary color for deep cleaning
-    val primaryColor = Color(0xFFF29100)
+    val primaryColor = BrandColors.Primary
 
     // Header status color based on service status
     val statusColor = when (customerBooking.serviceStatus) {
         "REQUEST_PENDING", "REQUEST_RECEIVED" -> Color(0xFF94A3B8) // Gray - Pending
         "REQUEST_CONFIRMED" -> Color(0xFF8B5CF6) // Purple - Confirmed (Deep Cleaning)
-        "AGENT_DEPLOYED" -> Color(0xFFF29100) // Orange - In Progress
+        "AGENT_DEPLOYED" -> BrandColors.Primary // Orange - In Progress
         "JOB_COMPLETED" -> Color(0xFF10B981) // Green - Completed
         else -> Color(0xFF94A3B8) // Default gray
     }
@@ -1123,7 +1124,7 @@ private fun ToiletBookingDetailsContent(
     val statusColor = when (customerBooking.serviceStatus) {
         "REQUEST_PENDING", "REQUEST_RECEIVED" -> Color(0xFF94A3B8) // Gray - Pending
         "REQUEST_CONFIRMED" -> Color(0xFF3498DB) // Blue - Confirmed
-        "AGENT_DEPLOYED" -> Color(0xFFF09103) // Orange - In Progress
+        "AGENT_DEPLOYED" -> BrandColors.Primary // Orange - In Progress
         "JOB_COMPLETED" -> Color(0xFF10B981) // Green - Completed
         else -> Color(0xFF94A3B8) // Default gray
     }
@@ -1222,7 +1223,7 @@ private fun ToiletBookingDetailsContent(
                     value = customerBooking.paymentStatus ?: "Pending",
                     color = if (customerBooking.paymentStatus == "PAYMENT_COMPLETED") Color(
                         0xFF27AE60
-                    ) else Color(0XFFF09103),
+                    ) else BrandColors.Primary,
                     modifier = Modifier.weight(1f)
                 )
                 StatusBadge(
@@ -1408,11 +1409,11 @@ private fun ToiletBookingDetailsContent(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text("Total Paid", style = getPoppinsBold18(), color = Color(0xFFF09103))
+                    Text("Total Paid", style = getPoppinsBold18(), color = BrandColors.Primary)
                     Text(
                         "₦${customerBooking.amountPaid?.formatBalance()}",
                         style = getPoppinsBold18(),
-                        color = Color(0xFFF09103)
+                        color = BrandColors.Primary
                     )
                 }
             }
@@ -1434,7 +1435,7 @@ private fun SepticBookingDetailsContent(
     val statusColor = when (customerBooking.serviceStatus) {
         "REQUEST_PENDING", "REQUEST_RECEIVED" -> Color(0xFF64748B) // Gray - Pending
         "REQUEST_CONFIRMED" -> Color(0xFF3498DB) // Blue - Confirmed
-        "AGENT_DEPLOYED" -> Color(0xFFF09103) // Orange - In Progress
+        "AGENT_DEPLOYED" -> BrandColors.Primary // Orange - In Progress
         "JOB_COMPLETED" -> Color(0xFF10B981) // Green - Completed
         else -> Color(0xFF64748B) // Default gray
     }
@@ -1671,7 +1672,7 @@ private fun PestControlBookingDetailsContent(
     val statusColor = when (customerBooking.serviceStatus) {
         "REQUEST_PENDING", "REQUEST_RECEIVED" -> Color(0xFF64748B) // Gray - Pending
         "REQUEST_CONFIRMED" -> Color(0xFF3498DB) // Blue - Confirmed
-        "AGENT_DEPLOYED" -> Color(0xFFF29100) // Orange - In Progress
+        "AGENT_DEPLOYED" -> BrandColors.Primary // Orange - In Progress
         "JOB_COMPLETED" -> Color(0xFF10B981) // Green - Completed
         else -> Color(0xFF64748B) // Default gray
     }
@@ -1792,7 +1793,7 @@ private fun PestControlBookingDetailsContent(
                             Text(
                                 "${pestControlBooking.preorder.numberOfRooms} Rooms",
                                 style = getPoppinsBold14().copy(fontSize = 12.sp),
-                                color = Color(0xFFF29100)
+                                color = BrandColors.Primary
                             )
                         }
                     }
@@ -1879,7 +1880,7 @@ private fun PestControlBookingDetailsContent(
                                         fontSize = 9.sp,
                                         letterSpacing = 0.4.sp
                                     ),
-                                    color = Color(0xFFF29100)
+                                    color = BrandColors.Primary
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
@@ -1906,7 +1907,7 @@ private fun PestControlBookingDetailsContent(
                                         fontSize = 9.sp,
                                         letterSpacing = 0.4.sp
                                     ),
-                                    color = Color(0xFFF29100)
+                                    color = BrandColors.Primary
                                 )
                                 Spacer(modifier = Modifier.height(2.dp))
                                 Text(
@@ -2166,7 +2167,7 @@ private fun AddOnTag(text: String, isActive: Boolean) {
         Text(
             text,
             style = getPoppinsBold12().copy(fontSize = 11.sp),
-            color = if (isActive) Color(0xFFF29100) else Color(0xFF475569)
+            color = if (isActive) BrandColors.Primary else Color(0xFF475569)
         )
     }
 }
@@ -2356,7 +2357,7 @@ fun ShowRatingAndReview(
                 enabled = rating > 0,
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFFF09103),
+                    containerColor = BrandColors.Primary,
                     disabledContainerColor = Color(0xFFE2E8F0)
                 ),
                 modifier = Modifier

@@ -1,5 +1,6 @@
 package com.exquisite.a_mobile_kmm.feature.auth.presenter.onboard
 
+import com.exquisite.a_mobile_kmm.core.theme.BrandColors
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -76,7 +77,7 @@ fun OnboardScreen(modifier: Modifier = Modifier, goToNextPage: () -> Unit) {
                                     8.dp
                             )
                             .background(
-                                if (pagerState.currentPage == index) Color(0xFFF09103)
+                                if (pagerState.currentPage == index) BrandColors.Primary
                                 else Color(0xFFD8D8D8)
                             )
                             .clickable { scope.launch { pagerState.animateScrollToPage(index) } }

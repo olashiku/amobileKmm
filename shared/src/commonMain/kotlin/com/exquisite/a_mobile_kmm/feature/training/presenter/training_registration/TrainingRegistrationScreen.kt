@@ -94,7 +94,9 @@ fun TrainingRegistrationScreen(
             // Fixed Header
             FixedHeaderWithBackButton(
                 title = "Training Registration Form",
-                onBackClick = goBack
+                onBackClick = goBack,
+                step = 1,
+                totalSteps = 2
             )
 
             // Scrollable Content

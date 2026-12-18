@@ -129,7 +129,9 @@ fun TrainingCheckoutScreen(
             // Fixed Header
             FixedHeaderWithBackButton(
                 title = "Training Registration Checkout",
-                onBackClick = goBack
+                onBackClick = goBack,
+                step = 2,
+                totalSteps = 2
             )
 
             // Scrollable Content

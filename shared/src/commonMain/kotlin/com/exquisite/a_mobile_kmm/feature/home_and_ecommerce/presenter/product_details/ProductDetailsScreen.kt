@@ -1,5 +1,6 @@
 package com.exquisite.a_mobile_kmm.feature.home_and_ecommerce.presenter.product_details
 
+import com.exquisite.a_mobile_kmm.core.theme.BrandColors
 import amobilekmm.shared.generated.resources.Res
 import amobilekmm.shared.generated.resources.cart_icon
 import amobilekmm.shared.generated.resources.search_icon
@@ -148,7 +149,7 @@ fun ProductDetailsScreen(
                                     )
                                     .clip(RoundedCornerShape(4.dp))
                                     .background(
-                                        if (isSelected) Color(0xFFF29100)
+                                        if (isSelected) BrandColors.Primary
                                         else Color(0xFFE2E8F0)
                                     )
                                     .clickable {
@@ -198,7 +199,7 @@ fun ProductDetailsScreen(
                         Text(
                             text = "₦${productItem.product?.price?.formatBalance()}",
                             style = getPoppinsBold28(),
-                            color = Color(0xFFF29100)
+                            color = BrandColors.Primary
                         )
 
                         // Stock Status
@@ -412,7 +413,7 @@ fun ProductDetailsScreen(
                             )
                             snackBar.showSuccess("Item added to cart successfully")
                         },
-                    color = Color(0xFFF29100),
+                    color = BrandColors.Primary,
                     shape = RoundedCornerShape(12.dp)
                 ) {
                     Row(

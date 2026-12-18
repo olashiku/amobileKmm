@@ -1,5 +1,6 @@
 package com.exquisite.a_mobile_kmm.feature.mobile_toilet.presenter.onboarding
 
+import com.exquisite.a_mobile_kmm.core.theme.BrandColors
 import amobilekmm.shared.generated.resources.Res
 import amobilekmm.shared.generated.resources.back_arrow
 import androidx.compose.foundation.Image
@@ -92,7 +93,7 @@ fun  MobileToiletOnboardingScreen(modifier: Modifier = Modifier,goBack: () -> Un
                                     8.dp
                             )
                             .background(
-                                if (pagerState.currentPage == index) Color(0xFFF09103)
+                                if (pagerState.currentPage == index) BrandColors.Primary
                                 else Color(0xFFD8D8D8)
                             )
                             .clickable { scope.launch { pagerState.animateScrollToPage(index) } }

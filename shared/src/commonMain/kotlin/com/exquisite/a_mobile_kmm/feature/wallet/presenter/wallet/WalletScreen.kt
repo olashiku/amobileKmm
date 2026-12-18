@@ -1,5 +1,6 @@
 package com.exquisite.a_mobile_kmm.feature.wallet.presenter.wallet
 
+import com.exquisite.a_mobile_kmm.core.theme.BrandColors
 import amobilekmm.shared.generated.resources.Res
 import amobilekmm.shared.generated.resources.logout_icon
 import amobilekmm.shared.generated.resources.warning_icon
@@ -231,7 +232,7 @@ fun WalletScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Color(0xFFF29100))
+                    .background(BrandColors.Primary)
                     .padding(top = 50.dp, start = 24.dp, end = 24.dp, bottom = 30.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -301,7 +302,7 @@ fun WalletScreen(
                     Icon(
                         imageVector = Icons.Default.Add,
                         contentDescription = null,
-                        tint = Color(0xFFF29100),
+                        tint = BrandColors.Primary,
                         modifier = Modifier.size(20.dp)
                     )
 
@@ -310,7 +311,7 @@ fun WalletScreen(
                     Text(
                         text = "Fund Wallet",
                         style = getPoppinsBold14(),
-                        color = Color(0xFFF29100)
+                        color = BrandColors.Primary
                     )
                 }
             }
@@ -319,7 +320,7 @@ fun WalletScreen(
             TabRow(
                 selectedTabIndex = selectedFilter.ordinal,
                 containerColor = Color.White,
-                contentColor = Color(0xFFF29100),
+                contentColor = BrandColors.Primary,
                 indicator = { tabPositions ->
                     SecondaryIndicator(
                         modifier = Modifier.tabIndicatorOffset(tabPositions[selectedFilter.ordinal]),
@@ -355,7 +356,7 @@ fun WalletScreen(
                                 TransactionFilter.SENT -> "Sent"
                             },
                             style = getPoppinsSemiBold12(),
-                            color = if (isSelected) Color(0xFFF29100) else Color(0xFF64748B),
+                            color = if (isSelected) BrandColors.Primary else Color(0xFF64748B),
                             textAlign = TextAlign.Center
                         )
                     }
@@ -373,7 +374,7 @@ fun WalletScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     CircularProgressIndicator(
-                        color = Color(0xFFF29100),
+                        color = BrandColors.Primary,
                         modifier = Modifier.size(40.dp)
                     )
                 }
@@ -403,7 +404,7 @@ fun WalletScreen(
                                     Text(
                                         text = "View all",
                                         style = getPoppinsSemiBold13(),
-                                        color = Color(0xFFF29100)
+                                        color = BrandColors.Primary
                                     )
                                 }
                             }
@@ -444,7 +445,7 @@ fun WalletScreen(
                         Icon(
                             imageVector = Icons.Default.Add,
                             contentDescription = null,
-                            tint = Color(0xFFF29100),
+                            tint = BrandColors.Primary,
                             modifier = Modifier
                                 .size(64.dp)
                                 .background(
@@ -523,7 +524,7 @@ fun WalletScreen(
                                 colors = TextFieldDefaults.colors(
                                     focusedContainerColor = Color(0xFFF8FAFC),
                                     unfocusedContainerColor = Color(0xFFF8FAFC),
-                                    focusedIndicatorColor = Color(0xFFF29100),
+                                    focusedIndicatorColor = BrandColors.Primary,
                                     unfocusedIndicatorColor = Color(0xFFE2E8F0),
                                     errorContainerColor = Color(0xFFFEF2F2),
                                     errorIndicatorColor = Color(0xFFEF4444)
@@ -577,7 +578,7 @@ fun WalletScreen(
                             enabled = fundingAmount.isNotEmpty() && amountError == null,
                             shape = RoundedCornerShape(25.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFFF29100),
+                                containerColor = BrandColors.Primary,
                                 disabledContainerColor = Color(0xFFE2E8F0)
                             ),
                             modifier = Modifier
@@ -637,7 +638,7 @@ fun WalletScreen(
                     message = balanceError ?: "Failed to load wallet balance. Please try again.",
                     primaryButton = ModalButton(
                         text = "Retry",
-                        backgroundColor = Color(0xFFF29100), // Orange
+                        backgroundColor = BrandColors.Primary, // Orange
                         action = {
                             balanceError = null
                             viewModel.getCustomerBalance()
@@ -662,7 +663,7 @@ fun WalletScreen(
                     message = transactionError ?: "Failed to load transactions. Please try again.",
                     primaryButton = ModalButton(
                         text = "Retry",
-                        backgroundColor = Color(0xFFF29100), // Orange
+                        backgroundColor = BrandColors.Primary, // Orange
                         action = {
                             transactionError = null
                             viewModel.getCustomerTransactions()

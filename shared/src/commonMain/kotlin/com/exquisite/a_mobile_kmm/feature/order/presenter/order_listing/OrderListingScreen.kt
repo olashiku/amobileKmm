@@ -1,5 +1,6 @@
 package com.exquisite.a_mobile_kmm.feature.order.presenter.order_listing
 
+import com.exquisite.a_mobile_kmm.core.theme.BrandColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -129,7 +130,7 @@ fun OrderListingScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         CircularProgressIndicator(
-                            color = Color(0xFFF29100),
+                            color = BrandColors.Primary,
                             modifier = Modifier.size(40.dp)
                         )
                     }
@@ -190,7 +191,7 @@ fun OrderListingScreen(
                                         contentAlignment = Alignment.Center
                                     ) {
                                         CircularProgressIndicator(
-                                            color = Color(0xFFF29100),
+                                            color = BrandColors.Primary,
                                             modifier = Modifier.size(32.dp)
                                         )
                                     }

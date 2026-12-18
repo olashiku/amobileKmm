@@ -145,7 +145,9 @@ fun PestControlResidentialCheckoutScreen(
             // Fixed Header
             FixedHeaderWithBackButton(
                 title = "Residential Pest Control Checkout",
-                onBackClick = goBack
+                onBackClick = goBack,
+                step = 5,
+                totalSteps = 5
             )
 
             // Scrollable Content

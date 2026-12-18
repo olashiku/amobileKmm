@@ -1,5 +1,6 @@
 package com.exquisite.a_mobile_kmm.feature.training.presenter.training
 
+import com.exquisite.a_mobile_kmm.core.theme.BrandColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -340,7 +341,7 @@ fun CourseCard(
                             color = when (trainingCourse.type.lowercase()) {
                                 "course" -> Color(0xFFF1BF0C)
                                 "training" -> Color(0xFF2196F3)
-                                else -> Color(0xFFF09103)
+                                else -> BrandColors.Primary
                             },
                             shape = RoundedCornerShape(10.dp)
                         )
@@ -380,7 +381,7 @@ fun CourseCard(
                             modifier = Modifier
                                 .size(20.dp)
                                 .clip(CircleShape)
-                                .background(Color(0xFFF09103))
+                                .background(BrandColors.Primary)
                         ) {
                             Text("⏱", fontSize = 11.sp)
                         }
@@ -436,7 +437,7 @@ fun CourseCard(
                     Text(
                         text = "₦${trainingCourse.amount.formatBalance()}",
                         style = getPoppinsSemiBold16(),
-                        color = Color(0xFFF09103),
+                        color = BrandColors.Primary,
                         maxLines = 1
                     )
                 }

@@ -240,7 +240,9 @@ fun ResidentialPestControlFormTwoScreen(
             // Fixed Header
             FixedHeaderWithBackButton(
                 title = "Residential Pest Control",
-                onBackClick = goBack
+                onBackClick = goBack,
+                step = 4,
+                totalSteps = 5
             )
 
             // Scrollable Content

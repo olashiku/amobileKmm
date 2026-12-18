@@ -1,5 +1,6 @@
 package com.exquisite.a_mobile_kmm.feature.profile_and_settings.presenter.feedback
 
+import com.exquisite.a_mobile_kmm.core.theme.BrandColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -57,7 +58,7 @@ import com.exquisite.a_mobile_kmm.feature.profile_and_settings.domain.model.Feed
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 
-private val Accent = Color(0xFFF09103)
+private val Accent = BrandColors.Primary
 private val AccentSoft = Color(0xFFFFF4E5)
 private val TitleColor = Color(0xFF000000)
 private val BodyColor = Color(0xFF444447)

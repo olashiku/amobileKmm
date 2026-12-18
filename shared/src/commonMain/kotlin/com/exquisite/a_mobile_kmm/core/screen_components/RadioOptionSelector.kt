@@ -1,5 +1,6 @@
 package com.exquisite.a_mobile_kmm.core.screen_components
 
+import com.exquisite.a_mobile_kmm.core.theme.BrandColors
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -54,7 +55,7 @@ fun RadioOptionItem(
     isSelected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    selectedColor: Color = Color(0xFFF09103),
+    selectedColor: Color = BrandColors.Primary,
     unselectedColor: Color = Color(0xFFD9D9D9),
     titleStyle: TextStyle = TextStyle.Default,
     subtitleStyle: TextStyle = TextStyle.Default
@@ -126,7 +127,7 @@ fun RadioOptionGroup(
     selectedOptionId: String?,
     onOptionSelected: (RadioOption) -> Unit,
     modifier: Modifier = Modifier,
-    selectedColor: Color = Color(0xFFF09103),
+    selectedColor: Color = BrandColors.Primary,
     unselectedColor: Color = Color(0xFFD9D9D9),
     titleStyle: TextStyle = TextStyle.Default,
     subtitleStyle: TextStyle = TextStyle.Default

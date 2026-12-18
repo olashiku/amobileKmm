@@ -42,7 +42,9 @@ fun SepticServiceScreen(goBack: () -> Unit, goToNextPage: (String) -> Unit,
             // Fixed Header
             FixedHeaderWithBackButton(
                 title = "Septic Service",
-                onBackClick = goBack
+                onBackClick = goBack,
+                step = 1,
+                totalSteps = if (selectedCleaningOption == "commercial") 2 else 5
             )
 
             // Scrollable Content

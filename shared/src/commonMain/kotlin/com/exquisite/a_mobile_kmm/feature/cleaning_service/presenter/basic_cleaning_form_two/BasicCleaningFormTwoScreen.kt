@@ -174,8 +174,10 @@ fun BasicCleaningFormTwoScreen(
         Column {
             // Fixed Header
             FixedHeaderWithBackButton(
-                title = "Deep Cleaning",
-                onBackClick = goBack
+                title = "Basic Cleaning",
+                onBackClick = goBack,
+                step = 4,
+                totalSteps = 5
             )
 
             // Scrollable Content

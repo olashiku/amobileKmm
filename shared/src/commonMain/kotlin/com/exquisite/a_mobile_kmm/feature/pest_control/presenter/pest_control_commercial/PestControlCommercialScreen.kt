@@ -160,7 +160,9 @@ fun PestControlCommercialScreen(goBack:()->Unit,goToSuccess:(String,String,Strin
             // Fixed Header
             FixedHeaderWithBackButton(
                 title = "Commercial Pest Control",
-                onBackClick = goBack
+                onBackClick = goBack,
+                step = 2,
+                totalSteps = 2
             )
 
             // Scrollable Content

@@ -1,5 +1,6 @@
 package com.exquisite.a_mobile_kmm.feature.profile_and_settings.presenter.password_manager
 
+import com.exquisite.a_mobile_kmm.core.theme.BrandColors
 import amobilekmm.shared.generated.resources.Res
 import amobilekmm.shared.generated.resources.success_icon
 import amobilekmm.shared.generated.resources.warning_icon
@@ -319,7 +320,7 @@ fun PasswordManagerScreen(
                             contentAlignment = Alignment.Center
                         ) {
                             CircularProgressIndicator(
-                                color = Color(0xFFF29100),
+                                color = BrandColors.Primary,
                                 modifier = Modifier.size(24.dp)
                             )
                         }
