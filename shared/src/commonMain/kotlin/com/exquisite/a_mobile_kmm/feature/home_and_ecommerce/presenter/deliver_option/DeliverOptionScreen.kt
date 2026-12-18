@@ -55,7 +55,6 @@ import com.exquisite.a_mobile_kmm.core.theme.getPoppinsSemiBold14
 import com.exquisite.a_mobile_kmm.core.theme.getPoppinsSemiBold16
 import com.exquisite.a_mobile_kmm.core.theme.getPoppinsSemiBold18
 import com.exquisite.a_mobile_kmm.feature.home_and_ecommerce.domain.model.CreateOrderModel
-import com.exquisite.a_mobile_kmm.feature.home_and_ecommerce.domain.model.DebitFromWalletRequest
 import com.exquisite.a_mobile_kmm.feature.home_and_ecommerce.domain.model.InitPaymentRequest
 import com.exquisite.a_mobile_kmm.feature.home_and_ecommerce.domain.model.ShippingDetail
 import com.exquisite.a_mobile_kmm.feature.home_and_ecommerce.domain.model.getCheckoutBalances
@@ -135,7 +134,7 @@ fun DeliveryOptionScreen(
             Column(modifier = modifier.padding(start = 20.dp, end = 20.dp)) {
                 Spacer(modifier = modifier.height(25.dp))
                 Text(
-                    text = "Payment Options",
+                    text = "Choose a Delivery Option",
                     style = getPoppinsSemiBold14(),
                     color = Color(0xFF252525)
                 )
@@ -198,19 +197,9 @@ fun DeliveryOptionScreen(
             }
             Spacer(modifier = modifier.height(40.dp))
             PrimaryButton("Continue", {
-                if (selectedDeliveryOption != null && paymentOption.equals("standard")) {
+                if (selectedDeliveryOption != null) {
                     viewModel.initPayment(
                         InitPaymentRequest(
-                            createOrderModel.orderRef,
-                            createOrderModel.requestToken,
-                            selectedDeliveryOption!!.courierId,
-                            selectedDeliveryOption!!.serviceCode,
-                            selectedDeliveryOption!!.total.toString()
-                        )
-                    )
-                } else if (selectedDeliveryOption != null && paymentOption.equals("wallet")) {
-                    viewModel.debitFromWallet(
-                        DebitFromWalletRequest(
                             createOrderModel.orderRef,
                             createOrderModel.requestToken,
                             selectedDeliveryOption!!.courierId,

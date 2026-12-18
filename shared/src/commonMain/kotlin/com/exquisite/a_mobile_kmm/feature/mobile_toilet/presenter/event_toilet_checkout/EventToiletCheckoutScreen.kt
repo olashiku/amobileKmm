@@ -1,5 +1,6 @@
 package com.exquisite.a_mobile_kmm.feature.mobile_toilet.presenter.event_toilet_checkout
 
+import com.exquisite.a_mobile_kmm.core.screen_components.StandardPaymentMethodCard
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -43,7 +44,6 @@ import com.exquisite.a_mobile_kmm.core.screenUtils.formatTime
 import com.exquisite.a_mobile_kmm.core.screen_components.Badge
 import com.exquisite.a_mobile_kmm.core.screen_components.FixedHeaderWithBackButton
 import com.exquisite.a_mobile_kmm.core.screen_components.PrimaryButton
-import com.exquisite.a_mobile_kmm.core.screen_components.RadioOptionGroup
 import com.exquisite.a_mobile_kmm.core.theme.getPoppinsBold14
 import com.exquisite.a_mobile_kmm.core.theme.getPoppinsMedium14
 import com.exquisite.a_mobile_kmm.core.theme.getPoppinsRegular12
@@ -51,7 +51,6 @@ import com.exquisite.a_mobile_kmm.core.theme.getPoppinsSemiBold14
 import com.exquisite.a_mobile_kmm.core.theme.getPoppinsSemiBold16
 import com.exquisite.a_mobile_kmm.core.theme.getPoppinsSemiBold18
 import com.exquisite.a_mobile_kmm.feature.cleaning_service.presenter.deep_cleaning_checkout.CleaningSummaryItem
-import com.exquisite.a_mobile_kmm.feature.home_and_ecommerce.domain.model.paymentOptions
 import com.exquisite.a_mobile_kmm.feature.home_and_ecommerce.presenter.checkout_list.Item
 import com.exquisite.a_mobile_kmm.feature.mobile_toilet.domain.model.MobileToiletFormThreeModel
 import com.exquisite.a_mobile_kmm.feature.mobile_toilet.domain.model.ToiletPriceModel
@@ -73,7 +72,6 @@ fun EventToiletCheckoutScreen(
 ) {
 
     val state by viewModel.eventToiletCheckoutState.collectAsState()
-    var selectedPaymentOption by remember { mutableStateOf<String?>("standard") }
     val (snackBar, snackBarHostState) = rememberSnackBar()
 
     when (val result = state) {
@@ -183,49 +181,7 @@ fun EventToiletCheckoutScreen(
                     Spacer(modifier = modifier.height(20.dp))
                 }
 
-                // Scroll indicator
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                    horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.KeyboardArrowDown,
-                        contentDescription = "Scroll down",
-                        tint = Color(0xFF999999),
-                        modifier = Modifier.size(24.dp)
-                    )
-                    Text(
-                        text = "Scroll for payment options",
-                        style = getPoppinsRegular12(),
-                        color = Color(0xFF999999)
-                    )
-                }
-
-                Column {
-                    Spacer(modifier = modifier.height(40.dp))
-
-                    Text(
-                        text = "Payment Options",
-                        style = getPoppinsSemiBold14(),
-                        color = Color(0xFF252525)
-                    )
-                    Spacer(modifier = modifier.height(5.dp))
-                    HorizontalDivider(color = Color(0xFFEEEEEE), thickness = 1.dp)
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    // Radio option group for payment selection
-                    RadioOptionGroup(
-                        options = paymentOptions,
-                        selectedOptionId = selectedPaymentOption,
-                        onOptionSelected = { option ->
-                            selectedPaymentOption = option.id
-
-                        },
-                        titleStyle = getPoppinsMedium14(),
-                        subtitleStyle = getPoppinsRegular12()
-                    )
-                }
+                StandardPaymentMethodCard(modifier = Modifier.padding(top = 16.dp))
                 // Bottom padding to prevent content from being hidden behind fixed bottom section
                 Spacer(modifier = Modifier.height(350.dp))
             }
@@ -265,35 +221,20 @@ fun EventToiletCheckoutScreen(
 
             PrimaryButton("Continue", {
 
-                if (selectedPaymentOption == "standard") {
-                    viewModel.initPayment(
-                        uniqueRef = toiletPriceModel.uniqueRef,
-                        contactPersonName = mobileToiletFormThreeData.contactName,
-                        contactPersonPhone = mobileToiletFormThreeData.contactPhone,
-                        contactPersonEmail = mobileToiletFormThreeData.contactEmail,
-                        address = mobileToiletFormThreeData.address,
-                        typeOfEvent = mobileToiletFormThreeData.eventType,
-                        extraNote = mobileToiletFormThreeData.additionalMessage,
-                        pictureOfEventLocation = mobileToiletFormThreeData.eventLocationImages,
-                        pictureOfToiletPlacement = mobileToiletFormThreeData.toiletPlacementImages,
-                        companyName = mobileToiletFormThreeData.companyName,
-                        companyEmail = mobileToiletFormThreeData.companyEmail
-                    )
-                } else {
-                    viewModel.debitFromAccount(
-                        uniqueRef = toiletPriceModel.uniqueRef,
-                        contactPersonName = mobileToiletFormThreeData.contactName,
-                        contactPersonPhone = mobileToiletFormThreeData.contactPhone,
-                        contactPersonEmail = mobileToiletFormThreeData.contactEmail,
-                        address = mobileToiletFormThreeData.address,
-                        typeOfEvent = mobileToiletFormThreeData.eventType,
-                        extraNote = mobileToiletFormThreeData.additionalMessage,
-                        pictureOfEventLocation = mobileToiletFormThreeData.eventLocationImages,
-                        pictureOfToiletPlacement = mobileToiletFormThreeData.toiletPlacementImages,
-                        companyName = mobileToiletFormThreeData.companyName,
-                        companyEmail = mobileToiletFormThreeData.companyEmail
-                    )
-                }
+                viewModel.initPayment(
+                    uniqueRef = toiletPriceModel.uniqueRef,
+                    contactPersonName = mobileToiletFormThreeData.contactName,
+                    contactPersonPhone = mobileToiletFormThreeData.contactPhone,
+                    contactPersonEmail = mobileToiletFormThreeData.contactEmail,
+                    address = mobileToiletFormThreeData.address,
+                    typeOfEvent = mobileToiletFormThreeData.eventType,
+                    extraNote = mobileToiletFormThreeData.additionalMessage,
+                    pictureOfEventLocation = mobileToiletFormThreeData.eventLocationImages,
+                    pictureOfToiletPlacement = mobileToiletFormThreeData.toiletPlacementImages,
+                    companyName = mobileToiletFormThreeData.companyName,
+                    companyEmail = mobileToiletFormThreeData.companyEmail
+                )
+
 
             })
             Spacer(modifier = modifier.height(20.dp))

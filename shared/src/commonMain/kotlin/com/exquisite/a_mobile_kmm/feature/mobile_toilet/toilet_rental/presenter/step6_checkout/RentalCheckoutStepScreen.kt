@@ -39,7 +39,6 @@ import com.exquisite.a_mobile_kmm.feature.mobile_toilet.toilet_rental.presenter.
 import com.exquisite.a_mobile_kmm.feature.mobile_toilet.toilet_rental.presenter.ToiletRentalViewModel
 import com.exquisite.a_mobile_kmm.feature.mobile_toilet.toilet_rental.presenter.components.CheckboxIndicator
 import com.exquisite.a_mobile_kmm.feature.mobile_toilet.toilet_rental.presenter.components.Pill
-import com.exquisite.a_mobile_kmm.feature.mobile_toilet.toilet_rental.presenter.components.RadioIndicator
 import com.exquisite.a_mobile_kmm.feature.mobile_toilet.toilet_rental.presenter.components.RentalColors
 import com.exquisite.a_mobile_kmm.feature.mobile_toilet.toilet_rental.presenter.components.RentalPrimaryButton
 import com.exquisite.a_mobile_kmm.feature.mobile_toilet.toilet_rental.presenter.components.RentalStepScaffold
@@ -149,7 +148,6 @@ fun RentalCheckoutStepScreen(
                     Text("Card · Transfer · USSD", style = getPoppinsSemiBold14(), color = RentalColors.TextPrimary)
                     Text("Instant confirmation", style = getPoppinsRegular12(), color = RentalColors.TextSecondary)
                 }
-                RadioIndicator(true)
             }
         }
         Spacer(Modifier.height(18.dp))

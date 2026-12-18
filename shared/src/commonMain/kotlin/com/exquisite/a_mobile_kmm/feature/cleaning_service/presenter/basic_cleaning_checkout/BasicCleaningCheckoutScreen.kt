@@ -1,5 +1,6 @@
 package com.exquisite.a_mobile_kmm.feature.cleaning_service.presenter.basic_cleaning_checkout
 
+import com.exquisite.a_mobile_kmm.core.screen_components.StandardPaymentMethodCard
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,7 +43,6 @@ import com.exquisite.a_mobile_kmm.core.screenUtils.formatBalance
 import com.exquisite.a_mobile_kmm.core.screen_components.Badge
 import com.exquisite.a_mobile_kmm.core.screen_components.FixedHeaderWithBackButton
 import com.exquisite.a_mobile_kmm.core.screen_components.PrimaryButton
-import com.exquisite.a_mobile_kmm.core.screen_components.RadioOptionGroup
 import com.exquisite.a_mobile_kmm.core.theme.getPoppinsBold14
 import com.exquisite.a_mobile_kmm.core.theme.getPoppinsMedium14
 import com.exquisite.a_mobile_kmm.core.theme.getPoppinsRegular12
@@ -55,7 +55,6 @@ import com.exquisite.a_mobile_kmm.feature.cleaning_service.domain.model.BasicCle
 import com.exquisite.a_mobile_kmm.feature.cleaning_service.domain.model.getBasicCleaningCheckoutBalances
 import com.exquisite.a_mobile_kmm.feature.cleaning_service.domain.model.getCleaningSummaryDataWithPrice
 import com.exquisite.a_mobile_kmm.feature.cleaning_service.presenter.deep_cleaning_price.SummaryItem
-import com.exquisite.a_mobile_kmm.feature.home_and_ecommerce.domain.model.paymentOptions
 import com.exquisite.a_mobile_kmm.feature.home_and_ecommerce.presenter.checkout_list.Item
 import com.exquisite.dripp.core.components.CustomSnackbarHost
 import com.exquisite.dripp.core.components.LoadingDialog
@@ -75,7 +74,6 @@ fun BasicCleaningCheckoutScreen(
     modifier: Modifier = Modifier,
 ) {
     val (snackBar, snackBarHostState) = rememberSnackBar()
-    var selectedPaymentOption by remember { mutableStateOf<String?>("standard") }
 
     val state = viewModel.basicCleaningState.collectAsStateWithLifecycle()
 
@@ -181,49 +179,7 @@ fun BasicCleaningCheckoutScreen(
                     }
                 }
 
-                // Scroll indicator
-                Column(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                    horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.KeyboardArrowDown,
-                        contentDescription = "Scroll down",
-                        tint = Color(0xFF999999),
-                        modifier = Modifier.size(24.dp)
-                    )
-                    Text(
-                        text = "Scroll for payment options",
-                        style = getPoppinsRegular12(),
-                        color = Color(0xFF999999)
-                    )
-                }
-
-                // TODO:  radio checkout here
-                Column {
-                    Spacer(modifier = modifier.height(8.dp))
-
-                    Text(
-                        text = "Payment Options",
-                        style = getPoppinsSemiBold14(),
-                        color = Color(0xFF252525)
-                    )
-                    Spacer(modifier = modifier.height(5.dp))
-                    HorizontalDivider(color = Color(0xFFEEEEEE), thickness = 1.dp)
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    // Radio option group for payment selection
-                    RadioOptionGroup(
-                        options = paymentOptions,
-                        selectedOptionId = selectedPaymentOption,
-                        onOptionSelected = { option ->
-                            selectedPaymentOption = option.id
-                        },
-                        titleStyle = getPoppinsMedium14(),
-                        subtitleStyle = getPoppinsRegular12()
-                    )
-                }
+                StandardPaymentMethodCard(modifier = Modifier.padding(top = 16.dp))
                 // Bottom padding to prevent content from being hidden behind fixed bottom section
                 Spacer(modifier = Modifier.height(350.dp))
             }
@@ -261,18 +217,11 @@ fun BasicCleaningCheckoutScreen(
             }
             Spacer(modifier = modifier.height(40.dp))
             PrimaryButton("Continue", {
-                if (selectedPaymentOption == "standard") {
-                    viewModel.initBasicCleaningPayment(basicCleaningBreakdownModel.reference,
-                        basicCleaningForm2Model.typeOfApartment?.second?.toInt()?:0
-                        ,basicCleaningForm2Model.images,basicCleaningForm2Model.region?.second?.toInt()?:0,
-                        basicCleaningForm2Model.location?.second?.toInt()?:0,basicCleaningForm2Model.address)
-                } else {
-                    viewModel.debitFromWalletBasicCleaningPayment(basicCleaningBreakdownModel.reference,
-                        basicCleaningForm2Model.typeOfApartment?.second?.toInt()?:0
-                        ,basicCleaningForm2Model.images,basicCleaningForm2Model.region?.second?.toInt()?:0,
-                        basicCleaningForm2Model.location?.second?.toInt()?:0,basicCleaningForm2Model.address)
+                viewModel.initBasicCleaningPayment(basicCleaningBreakdownModel.reference,
+                    basicCleaningForm2Model.typeOfApartment?.second?.toInt()?:0
+                    ,basicCleaningForm2Model.images,basicCleaningForm2Model.region?.second?.toInt()?:0,
+                    basicCleaningForm2Model.location?.second?.toInt()?:0,basicCleaningForm2Model.address)
 
-                }
             })
             Spacer(modifier = modifier.height(20.dp))
         }

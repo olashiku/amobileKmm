@@ -1,5 +1,6 @@
 package com.exquisite.a_mobile_kmm.feature.home_and_ecommerce.presenter.checkout_list
 
+import com.exquisite.a_mobile_kmm.core.screen_components.StandardPaymentMethodCard
 import com.exquisite.a_mobile_kmm.core.theme.BrandColors
 import amobilekmm.shared.generated.resources.Res
 import amobilekmm.shared.generated.resources.back_arrow
@@ -42,7 +43,6 @@ import com.exquisite.a_mobile_kmm.core.nav.NavigationUtils
 import com.exquisite.a_mobile_kmm.core.screenUtils.formatBalance
 import com.exquisite.a_mobile_kmm.core.screen_components.FixedHeaderWithBackButton
 import com.exquisite.a_mobile_kmm.core.screen_components.PrimaryButton
-import com.exquisite.a_mobile_kmm.core.screen_components.RadioOptionGroup
 import com.exquisite.a_mobile_kmm.core.theme.getPoppinsBold14
 import com.exquisite.a_mobile_kmm.core.theme.getPoppinsMedium14
 import com.exquisite.a_mobile_kmm.core.theme.getPoppinsMedium16
@@ -55,7 +55,6 @@ import com.exquisite.a_mobile_kmm.feature.home_and_ecommerce.domain.model.Checko
 import com.exquisite.a_mobile_kmm.feature.home_and_ecommerce.domain.model.CreateOrderModel
 import com.exquisite.a_mobile_kmm.feature.home_and_ecommerce.domain.model.ShippingDetail
 import com.exquisite.a_mobile_kmm.feature.home_and_ecommerce.domain.model.getCheckoutBalances
-import com.exquisite.a_mobile_kmm.feature.home_and_ecommerce.domain.model.paymentOptions
 import com.exquisite.dripp.core.components.CustomSnackbarHost
 import com.exquisite.dripp.core.components.LoadingDialog
 import com.exquisite.dripp.core.components.rememberSnackBar
@@ -75,7 +74,6 @@ fun CheckoutListScreen(
 
     val selectedAddress by viewModel.selectedAddress.collectAsStateWithLifecycle()
 
-    var selectedPaymentOption by remember { mutableStateOf<String?>("standard") }
     val checkoutListState = viewModel.checkoutListState.collectAsStateWithLifecycle()
     val cartState = viewModel.cartState.collectAsStateWithLifecycle().value
 
@@ -87,7 +85,7 @@ fun CheckoutListScreen(
         is CheckoutListState.Success -> {
         val createOrderModelString =  NavigationUtils.encodeObject(result.data)
             viewModel.clearState()
-         continueButton.invoke(createOrderModelString,selectedPaymentOption?:"")
+         continueButton.invoke(createOrderModelString, "standard")
         }
 
         is CheckoutListState.Error -> {
@@ -195,32 +193,8 @@ fun CheckoutListScreen(
                 }
 
 
-                Column(modifier = modifier.padding(start = 18.dp, end = 18.dp)) {
-                    Spacer(modifier = modifier.height(40.dp))
-
-                    Text(
-                        text = "Payment Options",
-                        style = getPoppinsSemiBold14(),
-                        color = Color(0xFF252525)
-                    )
-                    Spacer(modifier = modifier.height(5.dp))
-                    HorizontalDivider(color = Color(0xFFEEEEEE), thickness = 1.dp)
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    // Radio option group for payment selection
-                    RadioOptionGroup(
-                        options = paymentOptions,
-                        selectedOptionId = selectedPaymentOption,
-                        onOptionSelected = { option ->
-                            selectedPaymentOption = option.id
-
-                            // Handle payment option selection
-                        },
-                        titleStyle = getPoppinsMedium14(),
-                        subtitleStyle = getPoppinsRegular12()
-                    )
-
+                Column(modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 40.dp)) {
+                    StandardPaymentMethodCard()
                     Spacer(modifier = Modifier.height(25.dp))
                     if (selectedAddress != null) {
                         NoCancelPolicyNote()
