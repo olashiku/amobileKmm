@@ -24,7 +24,11 @@ import com.exquisite.a_mobile_kmm.core.nav.Login
 import com.exquisite.a_mobile_kmm.core.nav.Splash
 import com.exquisite.a_mobile_kmm.core.theme.AMobileTheme
 import com.exquisite.a_mobile_kmm.core.update.AppUpdatePrompt
+import com.exquisite.a_mobile_kmm.core.network.Result
+import com.exquisite.a_mobile_kmm.feature.auth.domain.repository.AuthRepository
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 
@@ -36,9 +40,24 @@ fun App() {
         val scope = rememberCoroutineScope()
         val dataStore: AMobileDataStore = koinInject()
         val analytics: AnalyticsTracker = koinInject()
+        val authRepository: AuthRepository = koinInject()
 
         fun logout(from: Any) {
             scope.launch {
+                // Invalidate the session on the server (token is still present at this point).
+                // Best effort: local logout proceeds even if the call fails or times out.
+                try {
+                    withTimeoutOrNull(10_000) {
+                        when (val result = authRepository.logout().first()) {
+                            is Result.Success -> println("App: logout -> ${result.data.responseCode} ${result.data.responseMessage}")
+                            is Result.Exception -> println("App: logout failed: ${result.exception.message}")
+                        }
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    println("App: logout failed: ${e.message}")
+                }
                 analytics.track(AnalyticsEvents.LOGGED_OUT)
                 analytics.reset()
                 dataStore.saveHasLoggedIn(false)

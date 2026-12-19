@@ -43,6 +43,7 @@ import com.exquisite.a_mobile_kmm.feature.booking.domain.usecase.GetCustomerBook
 import com.exquisite.a_mobile_kmm.feature.booking.domain.usecase.GetPestControlBookingUseCase
 import com.exquisite.a_mobile_kmm.feature.booking.domain.usecase.GetSepticBookingUseCase
 import com.exquisite.a_mobile_kmm.feature.booking.domain.usecase.GetToiletBookingUseCase
+import com.exquisite.a_mobile_kmm.feature.mobile_toilet.toilet_rental.domain.usecase.GetToiletRentalBookingUseCase
 import com.exquisite.a_mobile_kmm.feature.booking.domain.usecase.RateAndReviewUseCase
 import com.exquisite.a_mobile_kmm.feature.booking.presenter.booking.BookingViewModel
 import com.exquisite.a_mobile_kmm.feature.booking.presenter.booking_details.BookingDetailsViewModel
@@ -284,6 +285,7 @@ val sharedModule: Module = module {
     single { GetSepticBookingUseCase(get()) }
     single { GetPestControlBookingUseCase(get()) }
     single { GetToiletBookingUseCase(get()) }
+    single { GetToiletRentalBookingUseCase(get()) }
     single { RateAndReviewUseCase(get()) }
     single { GetActiveCoursesAndTrainingUseCase(get()) }
     single { InitEnrollTrainingUseCase(get()) }
@@ -365,7 +367,7 @@ val sharedModule: Module = module {
     viewModel { DeliverOptionViewModel(get(), get(), get(), get(), get()) }
     viewModel { OrderListingViewModel(get(), get()) }
     viewModel { BookingViewModel(get(),get()) }
-    viewModel { BookingDetailsViewModel(get(), get(), get(), get(), get(),get()) }
+    viewModel { BookingDetailsViewModel(get(), get(), get(), get(), get(), get(), get()) }
     viewModel { TrainingViewModel(get()) }
     viewModel { TrainingRegistrationViewModel() }
     viewModel { CleanersRegistrationViewModel(get(), get(), get()) }
@@ -405,6 +407,6 @@ val sharedModule: Module = module {
     //employee view model
     viewModel { EmployeeHomeScreenViewModel(get(), get()) }
     viewModel { UpdateBookingViewModel(get(), get()) }
-    viewModel { EmployeeBookingDetailsViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get()) }
+    viewModel { EmployeeBookingDetailsViewModel(get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
 
 }

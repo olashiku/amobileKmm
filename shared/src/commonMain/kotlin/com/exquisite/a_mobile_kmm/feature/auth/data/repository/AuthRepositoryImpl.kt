@@ -13,6 +13,7 @@ import com.exquisite.a_mobile_kmm.feature.auth.data.remote.response.CompleteRegi
 import com.exquisite.a_mobile_kmm.feature.auth.data.remote.response.InitForgotPasswordResponseDto
 import com.exquisite.a_mobile_kmm.feature.auth.data.remote.response.InitRegisterResponseDto
 import com.exquisite.a_mobile_kmm.feature.auth.data.remote.response.LoginResponseDto
+import com.exquisite.a_mobile_kmm.feature.auth.data.remote.response.LogoutResponseDto
 import com.exquisite.a_mobile_kmm.feature.auth.data.remote.response.ResendOtpResponseDto
 import com.exquisite.a_mobile_kmm.feature.auth.data.remote.response.UploadResponseDto
 import com.exquisite.a_mobile_kmm.feature.auth.data.remote.response.ValidateOtpResponseDto
@@ -82,6 +83,13 @@ class AuthRepositoryImpl(    private val httpClient: HttpClient): AuthRepository
             httpClient.post("api/v1/auth/validate_otp") {
                 setBody(request)
             }
+        }
+    }
+
+    // Auth token is attached automatically by the HttpClient interceptor
+    override suspend fun logout(): Flow<Result<LogoutResponseDto>> {
+        return safeApiCall {
+            httpClient.post("api/v1/auth/logout")
         }
     }
 

@@ -16,4 +16,5 @@ interface ToiletRentalRepository {
     suspend fun initToiletRentalPayment(quoteId: Int): Flow<Result<InitToiletRentalPaymentResponseDto>>
     suspend fun completeToiletRentalPayment(request: CompleteToiletRentalPaymentRequestModel): Flow<Result<CompleteToiletRentalPaymentResponseDto>>
     suspend fun requestToiletPurchase(request: ToiletPurchaseRequestModel): Flow<Result<RequestToiletPurchaseResponseDto>>
+    suspend fun getToiletRentalBooking(bookingId: Int): Flow<Result<GetToiletRentalBookingResponseDto>>
 }

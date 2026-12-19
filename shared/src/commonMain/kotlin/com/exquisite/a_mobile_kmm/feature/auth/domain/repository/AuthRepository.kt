@@ -12,6 +12,7 @@ import com.exquisite.a_mobile_kmm.feature.auth.data.remote.response.CompleteRegi
 import com.exquisite.a_mobile_kmm.feature.auth.data.remote.response.InitForgotPasswordResponseDto
 import com.exquisite.a_mobile_kmm.feature.auth.data.remote.response.InitRegisterResponseDto
 import com.exquisite.a_mobile_kmm.feature.auth.data.remote.response.LoginResponseDto
+import com.exquisite.a_mobile_kmm.feature.auth.data.remote.response.LogoutResponseDto
 import com.exquisite.a_mobile_kmm.feature.auth.data.remote.response.ResendOtpResponseDto
 import com.exquisite.a_mobile_kmm.feature.auth.data.remote.response.UploadResponseDto
 import com.exquisite.a_mobile_kmm.feature.auth.data.remote.response.ValidateOtpResponseDto
@@ -27,5 +28,6 @@ interface  AuthRepository {
     suspend fun login(request: LoginRequestDto): Flow<Result<LoginResponseDto>>
     suspend fun resendOtp(request: ResendOtpRequestDto): Flow<Result<ResendOtpResponseDto>>
     suspend fun validateOtp(request: ValidateOtpRequestDto): Flow<Result<ValidateOtpResponseDto>>
+    suspend fun logout(): Flow<Result<LogoutResponseDto>>
     suspend fun uploadFile(fileBytes: ByteArray, fileName: String): Flow<Result<UploadResponseDto>>
 }

@@ -19,6 +19,7 @@ import com.exquisite.a_mobile_kmm.feature.employee.domain.model.UpdateBookingIma
 import com.exquisite.a_mobile_kmm.feature.employee.domain.usecase.UpdateAgentBookingUseCase
 import com.exquisite.a_mobile_kmm.feature.employee.domain.usecase.UpdateBookingImagesUseCase
 import com.exquisite.a_mobile_kmm.feature.employee.presenter.booking.UpdateBookingUiState
+import com.exquisite.a_mobile_kmm.feature.mobile_toilet.toilet_rental.domain.usecase.GetToiletRentalBookingUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
@@ -30,6 +31,7 @@ class EmployeeBookingDetailsViewModel(
     private val getPestControlBookingUseCase: GetPestControlBookingUseCase,
     private val getToiletBookingUseCase: GetToiletBookingUseCase,
     private val rateAndReviewUseCase: RateAndReviewUseCase,
+    private val getToiletRentalBookingUseCase: GetToiletRentalBookingUseCase,
     private val dataStore: AMobileDataStore,
     private val uploadFileUseCase: UploadFileUseCase,
     private val updateAgentBookingUseCase: UpdateAgentBookingUseCase,
@@ -57,6 +59,32 @@ class EmployeeBookingDetailsViewModel(
     private var cachedBookingId: Int? = null
     private var cachedBookingType: String? = null
 
+    fun loadToiletRentalBooking(bookingId: Int) {
+        // Skip if already loaded
+        if (cachedBookingId == bookingId && cachedBookingType == "TOILET_RENTAL" &&
+            _bookingDetailsState.value is com.exquisite.a_mobile_kmm.feature.booking.presenter.booking_details.BookingDetailsState.ToiletRentalBookingSuccess) {
+            return
+        }
+
+        viewModelScope.launch {
+            _bookingDetailsState.value = BookingDetailsState.Loading
+            try {
+                val response = getToiletRentalBookingUseCase.invoke(bookingId).first()
+                when (response) {
+                    is UseCaseResult.Success -> {
+                        _bookingDetailsState.value = BookingDetailsState.ToiletRentalBookingSuccess(response.data)
+                        cachedBookingId = bookingId
+                        cachedBookingType = "TOILET_RENTAL"
+                    }
+
+                    is UseCaseResult.Error ->
+                        _bookingDetailsState.value = BookingDetailsState.Error(response.message)
+                }
+            } catch (e: Exception) {
+                _bookingDetailsState.value = BookingDetailsState.Error(e.message ?: "Unknown error")
+            }
+        }
+    }
 
     fun loadCleaningBooking(bookingId: Int) {
         viewModelScope.launch {

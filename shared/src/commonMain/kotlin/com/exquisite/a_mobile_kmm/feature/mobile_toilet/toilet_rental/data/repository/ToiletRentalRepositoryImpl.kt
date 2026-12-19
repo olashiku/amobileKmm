@@ -11,6 +11,7 @@ import com.exquisite.a_mobile_kmm.feature.mobile_toilet.toilet_rental.domain.mod
 import com.exquisite.a_mobile_kmm.feature.mobile_toilet.toilet_rental.domain.repository.ToiletRentalRepository
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
+import io.ktor.client.request.parameter
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import kotlinx.coroutines.flow.Flow
@@ -63,6 +64,14 @@ class ToiletRentalRepositoryImpl(private val httpClient: HttpClient) : ToiletRen
         return safeApiCall {
             httpClient.post("api/v1/toilet_rental/complete_toilet_rental_payment") {
                 setBody(request.toRequestDto())
+            }
+        }
+    }
+
+    override suspend fun getToiletRentalBooking(bookingId: Int): Flow<Result<GetToiletRentalBookingResponseDto>> {
+        return safeApiCall {
+            httpClient.get("api/v1/toilet_rental/get_toilet_rental_booking") {
+                parameter("bookingId", bookingId)
             }
         }
     }

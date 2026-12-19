@@ -74,8 +74,9 @@ fun BookingsListScreen(
     var customerBookingsModel by remember { mutableStateOf(emptyList<AgentBooking>()) }
 
     // Initial load on first composition
+    // Goes through the paginated loader so page/last-page state is set before loadMore can run
     LaunchedEffect(Unit) {
-        viewModel.fetchBookings(tag.uppercase())
+        viewModel.loadCustomerBookings(tag.uppercase())
     }
 
     when (val result = bookingsState.value) {

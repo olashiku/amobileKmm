@@ -9,6 +9,7 @@ import com.exquisite.a_mobile_kmm.feature.booking.domain.usecase.GetCleaningBook
 import com.exquisite.a_mobile_kmm.feature.booking.domain.usecase.GetPestControlBookingUseCase
 import com.exquisite.a_mobile_kmm.feature.booking.domain.usecase.GetSepticBookingUseCase
 import com.exquisite.a_mobile_kmm.feature.booking.domain.usecase.GetToiletBookingUseCase
+import com.exquisite.a_mobile_kmm.feature.mobile_toilet.toilet_rental.domain.usecase.GetToiletRentalBookingUseCase
 import com.exquisite.a_mobile_kmm.feature.booking.domain.usecase.RateAndReviewUseCase
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -21,7 +22,8 @@ class BookingDetailsViewModel(
     private val getPestControlBookingUseCase: GetPestControlBookingUseCase,
     private val getToiletBookingUseCase: GetToiletBookingUseCase,
     private val rateAndReviewUseCase: RateAndReviewUseCase,
-    private val dataStore: AMobileDataStore
+    private val dataStore: AMobileDataStore,
+    private val getToiletRentalBookingUseCase: GetToiletRentalBookingUseCase
 ) : ViewModel() {
 
     private var _bookingDetailsState = MutableStateFlow<BookingDetailsState>(BookingDetailsState.Idle)
@@ -135,6 +137,34 @@ class BookingDetailsViewModel(
                             BookingDetailsState.ToiletBookingSuccess(response.data)
                         cachedBookingId = bookingId
                         cachedBookingType = "TOILET"
+                    }
+
+                    is UseCaseResult.Error ->
+                        _bookingDetailsState.value = BookingDetailsState.Error(response.message)
+                }
+            } catch (e: Exception) {
+                _bookingDetailsState.value = BookingDetailsState.Error(e.message ?: "Unknown error")
+            }
+        }
+    }
+
+    fun loadToiletRentalBooking(bookingId: Int) {
+        // Skip if already loaded
+        if (cachedBookingId == bookingId && cachedBookingType == "TOILET_RENTAL" &&
+            _bookingDetailsState.value is BookingDetailsState.ToiletRentalBookingSuccess) {
+            return
+        }
+
+        viewModelScope.launch {
+            _bookingDetailsState.value = BookingDetailsState.Loading
+            try {
+                val response = getToiletRentalBookingUseCase.invoke(bookingId).first()
+                when (response) {
+                    is UseCaseResult.Success -> {
+                        _bookingDetailsState.value =
+                            BookingDetailsState.ToiletRentalBookingSuccess(response.data)
+                        cachedBookingId = bookingId
+                        cachedBookingType = "TOILET_RENTAL"
                     }
 
                     is UseCaseResult.Error ->

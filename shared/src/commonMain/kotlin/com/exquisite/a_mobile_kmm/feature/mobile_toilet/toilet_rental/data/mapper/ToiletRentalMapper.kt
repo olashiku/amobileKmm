@@ -2,6 +2,7 @@ package com.exquisite.a_mobile_kmm.feature.mobile_toilet.toilet_rental.data.mapp
 
 import com.exquisite.a_mobile_kmm.feature.mobile_toilet.toilet_rental.data.remote.request.*
 import com.exquisite.a_mobile_kmm.feature.mobile_toilet.toilet_rental.data.remote.response.*
+import com.exquisite.a_mobile_kmm.feature.booking.domain.model.ToiletRentalBookingModel
 import com.exquisite.a_mobile_kmm.feature.mobile_toilet.toilet_rental.domain.model.*
 
 // region Requests
@@ -108,7 +109,12 @@ fun ToiletAddonDto.toToiletAddonModel(): ToiletAddonModel {
 }
 
 fun GetToiletQuoteResponseDto.toToiletQuoteModel(): ToiletQuoteModel? {
-    val quote = data ?: return null
+    return data?.toToiletQuoteModel()
+}
+
+// Shared with the booking-detail mapper, which receives the quote nested in a booking.
+fun ToiletQuoteDto.toToiletQuoteModel(): ToiletQuoteModel {
+    val quote = this
     return ToiletQuoteModel(
         quoteId = quote.quoteId,
         status = quote.status,
@@ -193,6 +199,52 @@ fun InitToiletRentalPaymentResponseDto.toToiletRentalPaymentModel(): ToiletRenta
 fun CompleteToiletRentalPaymentResponseDto.toToiletRentalResponseModel(): ToiletRentalResponseModel {
     return ToiletRentalResponseModel(message = responseMessage)
 }
+
+// region Booking detail
+
+/**
+ * Maps GetToiletRentalBookingResponseDto to ToiletRentalBookingModel.
+ * Returns null when the payload or its required fields (including the quote) are missing.
+ */
+fun GetToiletRentalBookingResponseDto.toToiletRentalBookingModel(): ToiletRentalBookingModel? {
+    val rentalData = data ?: return null
+    return rentalData.toToiletRentalBookingDomainModel()
+}
+
+fun ToiletRentalBookingDataDto.toToiletRentalBookingDomainModel(): ToiletRentalBookingModel? {
+    val id = bookingId ?: return null
+    val customerBookingRef = customerBookingId ?: return null
+    val quoteRef = quoteId ?: return null
+    val quoteDto = quote ?: return null
+
+    return ToiletRentalBookingModel(
+        bookingId = id,
+        customerBookingId = customerBookingRef,
+        quoteId = quoteRef,
+        customerName = customerName.orEmpty(),
+        customerEmail = customerEmail.orEmpty(),
+        customerPhone = customerPhone.orEmpty(),
+        paymentStatus = paymentStatus.orEmpty(),
+        serviceStatus = serviceStatus.orEmpty(),
+        withinLagos = withinLagos ?: true,
+        area = area.orEmpty(),
+        destination = destination,
+        eventStartDate = eventStartDate.orEmpty(),
+        eventEndDate = eventEndDate.orEmpty(),
+        address = address.orEmpty(),
+        recipientName = recipientName.orEmpty(),
+        recipientPhone = recipientPhone.orEmpty(),
+        totalAmount = totalAmount ?: quoteDto.total,
+        agentName = agentName,
+        agentPhone = agentPhone,
+        rating = rating,
+        review = review,
+        createdAt = createdAt.orEmpty(),
+        quote = quoteDto.toToiletQuoteModel()
+    )
+}
+
+// endregion
 
 // endregion
 

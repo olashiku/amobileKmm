@@ -5,6 +5,7 @@ import com.exquisite.a_mobile_kmm.feature.booking.domain.model.PestControlBookin
 import com.exquisite.a_mobile_kmm.feature.booking.domain.model.RateReviewModel
 import com.exquisite.a_mobile_kmm.feature.booking.domain.model.SepticBookingModel
 import com.exquisite.a_mobile_kmm.feature.booking.domain.model.ToiletBookingModel
+import com.exquisite.a_mobile_kmm.feature.booking.domain.model.ToiletRentalBookingModel
 
 sealed class BookingDetailsState {
     data object Idle : BookingDetailsState()
@@ -13,6 +14,7 @@ sealed class BookingDetailsState {
     data class SepticBookingSuccess(val data: SepticBookingModel) : BookingDetailsState()
     data class PestControlBookingSuccess(val data: PestControlBookingModel) : BookingDetailsState()
     data class ToiletBookingSuccess(val data: ToiletBookingModel) : BookingDetailsState()
+    data class ToiletRentalBookingSuccess(val data: ToiletRentalBookingModel) : BookingDetailsState()
     data class Error(val message: String) : BookingDetailsState()
 }
 

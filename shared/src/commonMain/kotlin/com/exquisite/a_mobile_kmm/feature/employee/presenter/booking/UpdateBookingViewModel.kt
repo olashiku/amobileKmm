@@ -89,6 +89,9 @@ class UpdateBookingViewModel(
             isLastPage = false
         }
 
+        // loadMoreBookings reads this to choose the booking type for the next page
+        _currentBookingType.value = bookingType
+
         viewModelScope.launch {
             isInitialLoading = true
             _bookingsListState.value = BookingsListUiState.Loading
@@ -124,8 +127,9 @@ class UpdateBookingViewModel(
     }
 
     fun loadMoreBookings() {
-        // Don't load more if already loading or reached the last page
-        if (_isLoadingMore.value || isLastPage) return
+        // Don't load more if already loading, reached the last page, or no first page has loaded yet.
+        // Without the currentPage check, page 0 was requested again and appended to itself.
+        if (_isLoadingMore.value || isLastPage || currentPage < 0) return
 
         viewModelScope.launch {
             _isLoadingMore.value = true
@@ -143,7 +147,9 @@ class UpdateBookingViewModel(
                     when (result) {
                         is Result.Success -> {
                             val currentBookings = (_bookingsListState.value as? BookingsListUiState.Success)?.bookings ?: emptyList()
-                            val newBookings = currentBookings + result.data
+                            // Safety net: never show the same booking twice
+                            val newBookings = (currentBookings + result.data)
+                                .distinctBy { it.bookingId }
                             _bookingsListState.value = BookingsListUiState.Success(newBookings)
                             currentPage = nextPage
                             isLastPage = result.data.size < 10

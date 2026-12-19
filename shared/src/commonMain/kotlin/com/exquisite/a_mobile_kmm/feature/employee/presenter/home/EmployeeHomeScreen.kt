@@ -200,7 +200,7 @@ fun EmployeeHomeScreen(
 
 private fun getCountForItem(itemName: String, counts: AgentServiceCounts): Int {
     return when (itemName.lowercase()) {
-        "mobile_toilet" -> counts.toiletCount
+        "toilet_rental" -> counts.toiletCount
         "pest_control" -> counts.pestControlCount
         "cleaning" -> counts.basicCleaningCount + counts.deepCleaningCount
         "septic_request" -> counts.septicRequestCount

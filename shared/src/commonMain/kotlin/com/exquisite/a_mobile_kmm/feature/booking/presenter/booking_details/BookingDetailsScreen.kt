@@ -3,9 +3,12 @@ package com.exquisite.a_mobile_kmm.feature.booking.presenter.booking_details
 import com.exquisite.a_mobile_kmm.core.theme.BrandColors
 import amobilekmm.shared.generated.resources.Res
 import amobilekmm.shared.generated.resources.success_icon
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,9 +22,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -49,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
+import com.exquisite.a_mobile_kmm.core.screenUtils.capitalizeWords
 import com.exquisite.a_mobile_kmm.core.screenUtils.formatBalance
 import com.exquisite.a_mobile_kmm.core.screenUtils.formatTime
 import com.exquisite.a_mobile_kmm.core.screenUtils.formatToReadableDate
@@ -73,11 +79,14 @@ import com.exquisite.a_mobile_kmm.feature.booking.domain.model.CustomerBooking
 import com.exquisite.a_mobile_kmm.feature.booking.domain.model.PestControlBookingModel
 import com.exquisite.a_mobile_kmm.feature.booking.domain.model.SepticBookingModel
 import com.exquisite.a_mobile_kmm.feature.booking.domain.model.ToiletBookingModel
+import com.exquisite.a_mobile_kmm.feature.booking.domain.model.ToiletRentalBookingModel
+import com.exquisite.a_mobile_kmm.feature.employee.domain.model.AgentBooking
 import com.exquisite.dripp.core.components.LoadingDialog
 import com.exquisite.dripp.core.components.rememberSnackBar
 import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 @Composable
 fun BookingDetailsScreen(
@@ -91,14 +100,17 @@ fun BookingDetailsScreen(
     val (snackBar, snackBarHostState) = rememberSnackBar()
     var showSuccessModal by remember { mutableStateOf(false) }
     var showRatingAndReview by remember { mutableStateOf(false) }
+    var showReceipt by remember { mutableStateOf(false) }
 
 
     LaunchedEffect(customerBooking.bookingType) {
+        println("BookingTypee: ${customerBooking.bookingType}")
         when (customerBooking.bookingType) {
             "TOILET" -> viewModel.loadToiletBooking(customerBooking.bookingId)
             "SEPTIC_REQUEST" -> viewModel.loadSepticBooking(customerBooking.bookingId)
             "PEST_CONTROL" -> viewModel.loadPestControlBooking(customerBooking.bookingId)
             "BASIC_CLEANING", "DEEP_CLEANING" -> viewModel.loadCleaningBooking(customerBooking.bookingId)
+            "TOILET_RENTAL" -> viewModel.loadToiletRentalBooking(customerBooking.bookingId)
         }
     }
 
@@ -133,7 +145,16 @@ fun BookingDetailsScreen(
 
     Scaffold(
         bottomBar = {
-            if (customerBooking.serviceStatus.equals("AGENT_DEPLOYED")) {
+            val rentalData = (state.value as? BookingDetailsState.ToiletRentalBookingSuccess)?.data
+            println("RentalData: ${rentalData?.serviceStatus}")
+            if (rentalData != null) {
+                ToiletRentalFooter(
+                    agentPhone = rentalData.agentPhone?.takeIf { it.isNotBlank() } ?: customerBooking.assignedAgent?.phone,
+                    showReview = customerBooking.serviceStatus.equals("AGENT_DEPLOYED"),
+                    onReceipt = { showReceipt = true },
+                    onReview = { showRatingAndReview = true }
+                )
+            } else if (customerBooking.serviceStatus.equals("AGENT_DEPLOYED")) {
                 Button(
                     onClick = { showRatingAndReview = true },
                     modifier = Modifier
@@ -181,6 +202,15 @@ fun BookingDetailsScreen(
                 )
             }
 
+            is BookingDetailsState.ToiletRentalBookingSuccess -> {
+                ToiletRentalBookingDetailsContent(
+                    customerBooking = customerBooking,
+                    rental = result.data,
+                    goBack = goBack,
+                    modifier = Modifier.padding(paddingValues)
+                )
+            }
+
             is BookingDetailsState.CleaningBookingSuccess -> {
                 if (result.data.serviceType.equals("BASIC_CLEANING")) {
                     CleaningBookingDetailsContent(
@@ -202,7 +232,7 @@ fun BookingDetailsScreen(
             }
 
             is BookingDetailsState.SepticBookingSuccess -> {
-                SepticBookingDetailsContent(
+                 SepticBookingDetailsContent(
                     customerBooking = customerBooking,
                     septicBooking = result.data,
                     viewModel = viewModel,
@@ -224,6 +254,15 @@ fun BookingDetailsScreen(
             else -> {}
 
         }
+    }
+
+    // Toilet rental receipt
+    val currentState = state.value
+    if (showReceipt && currentState is BookingDetailsState.ToiletRentalBookingSuccess) {
+        ToiletRentalReceiptSheet(
+            rental = currentState.data,
+            onDismiss = { showReceipt = false }
+        )
     }
 
     // Rating and Review Modal
@@ -2145,6 +2184,714 @@ private fun PestControlBookingDetailsContent(
             }
 
             Spacer(modifier = Modifier.height(100.dp))
+        }
+    }
+}
+
+// region Toilet rental (layout follows the booking-details HTML guide)
+
+val RentalInk = Color(0xFF0F172A)
+ val RentalSecondary = Color(0xFF475569)
+ val RentalMuted = Color(0xFF64748B)
+val RentalBorder = Color(0xFFE2E8F0)
+ val RentalPageBg = Color(0xFFF8FAFC)
+ val RentalGreen = Color(0xFF10B981)
+val RentalGreenDark = Color(0xFF047857)
+ val RentalDotGray = Color(0xFFCBD5E1)
+
+/** Header colour uses the same service-status mapping as the toilet booking screen. */
+ fun rentalStatusColor(serviceStatus: String): Color = when (serviceStatus) {
+    "REQUEST_CONFIRMED" -> Color(0xFF3498DB)
+    "AGENT_DEPLOYED" -> BrandColors.Primary
+    "JOB_COMPLETED" -> RentalGreen
+    else -> Color(0xFF94A3B8) // pending / received / unknown
+}
+
+ fun rentalStatusLabel(raw: String): String = when (raw) {
+    "", "REQUEST_PENDING" -> "Pending"
+    "PAYMENT_COMPLETED" -> "Paid"
+    "REQUEST_RECEIVED" -> "Received"
+    "REQUEST_CONFIRMED" -> "Confirmed"
+    "AGENT_DEPLOYED" -> "Agent Deployed"
+    "JOB_COMPLETED" -> "Completed"
+    else -> raw.replace("_", " ").lowercase().capitalizeWords()
+}
+
+ fun rentalAgentStatusText(serviceStatus: String): String = when (serviceStatus) {
+    "AGENT_DEPLOYED" -> "En route / Active"
+    "JOB_COMPLETED" -> "Job completed"
+    "REQUEST_CONFIRMED" -> "Agent assigned"
+    else -> "Awaiting dispatch"
+}
+
+ fun rentalDayLabel(days: Int): String = "$days ${if (days == 1) "day" else "days"}"
+
+ fun rentalDateRange(start: String, end: String): String =
+    if (start == end) start.formatToReadableDate()
+    else "${start.formatToReadableDate()} – ${end.formatToReadableDate()}"
+
+ fun rentalVatPercent(vatRate: Double): Double = (vatRate * 1000).roundToInt() / 10.0
+
+ fun rentalInitials(name: String?): String {
+    val initials = name.orEmpty().trim()
+        .split(Regex("\\s+"))
+        .take(2)
+        .mapNotNull { it.firstOrNull()?.uppercaseChar() }
+        .joinToString("")
+    return initials.ifEmpty { "AG" }
+}
+
+@Composable
+ fun ToiletRentalBookingDetailsContent(
+    customerBooking: CustomerBooking,
+    rental: ToiletRentalBookingModel,
+    goBack: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val quote = rental.quote
+    val statusColor = rentalStatusColor(rental.serviceStatus)
+    val isPaid = rental.paymentStatus == "PAYMENT_COMPLETED"
+    val zoneName = (if (rental.withinLagos) quote.lagos?.zone else null)
+        ?: rental.destination
+        ?: "Outside Lagos"
+    val logisticsFee = (if (rental.withinLagos) quote.lagos?.logisticsFee else null)
+        ?: quote.deliveryTotal
+    val agentName = rental.agentName?.takeIf { it.isNotBlank() }
+        ?: customerBooking.assignedAgent?.let { "${it.firstName} ${it.lastName}" }
+    val agentPhone = rental.agentPhone?.takeIf { it.isNotBlank() }
+        ?: customerBooking.assignedAgent?.phone
+    val avatarUrl = customerBooking.assignedAgent?.profilePictureUrl
+    val isCompleted = rental.serviceStatus == "JOB_COMPLETED"
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(RentalPageBg)
+    ) {
+        // Fixed status hero header (does not scroll), same pattern as the other booking details screens
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(statusColor)
+                .padding(top = 50.dp, start = 24.dp, end = 24.dp, bottom = 30.dp)
+        ) {
+            androidx.compose.material3.IconButton(
+                onClick = goBack,
+                modifier = Modifier.align(Alignment.TopStart)
+            ) {
+                Text(
+                    "‹",
+                    style = getPoppinsSemiBold16().copy(fontSize = 24.sp),
+                    color = Color.White
+                )
+            }
+
+            Column(
+                modifier = Modifier.align(Alignment.Center).fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(80.dp)
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(Color.White.copy(alpha = 0.15f))
+                        .border(2.dp, Color.White.copy(alpha = 0.5f), RoundedCornerShape(24.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    if (avatarUrl != null) {
+                        AsyncImage(
+                            model = avatarUrl,
+                            contentDescription = "Agent Avatar",
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop
+                        )
+                    } else {
+                        Text(
+                            rentalInitials(agentName),
+                            style = getPoppinsBold18(),
+                            color = Color.White
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(15.dp))
+
+                Text(
+                    agentName?.lowercase()?.capitalizeWords() ?: "Finding Your Agent...",
+                    style = getPoppinsBold18(),
+                    color = Color.White
+                )
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                Text(
+                    if (agentName != null) rentalAgentStatusText(rental.serviceStatus)
+                    else "Assigning your toilet rental specialist",
+                    style = getPoppinsMedium12().copy(fontSize = 13.sp),
+                    color = Color.White.copy(alpha = 0.8f),
+                    textAlign = TextAlign.Center
+                )
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                Text(
+                    "Booking #${rental.customerBookingId} · Quote #${rental.quoteId}",
+                    style = getPoppinsMedium12().copy(fontSize = 11.sp),
+                    color = Color.White.copy(alpha = 0.8f)
+                )
+            }
+        }
+
+        // Scrollable content below the fixed header
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp)
+        ) {
+            // 1. Status hero + progress
+            RentalCard(
+                containerColor = BrandColors.PrimaryTint,
+                borderColor = BrandColors.PrimaryBorder
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    RentalPill(
+                        text = rentalStatusLabel(rental.serviceStatus),
+                        color = statusColor,
+                        showDot = true
+                    )
+                    RentalPill(
+                        text = if (isPaid) "✓ Paid" else rentalStatusLabel(rental.paymentStatus),
+                        color = if (isPaid) RentalGreenDark else BrandColors.Primary
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Text(
+                    "${quote.units} × ${quote.levelName}",
+                    style = getPoppinsBold18(),
+                    color = RentalInk
+                )
+                Text(
+                    "Booked on ${rental.createdAt.substringBefore("T").formatToReadableDate()}",
+                    style = getPoppinsMedium12(),
+                    color = RentalSecondary
+                )
+
+                RentalTimeline(
+                    steps = listOf(
+                        "Booked" to true,
+                        "Paid" to isPaid,
+                        "Agent Deployed" to isCompleted,
+                        "Delivered" to isCompleted
+                    )
+                )
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // 2. Assigned agent
+            RentalCard {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    RentalSectionTitle("Assigned Dispatch Agent")
+                    Text(
+                        rentalAgentStatusText(rental.serviceStatus),
+                        style = getPoppinsBold12().copy(fontSize = 11.sp),
+                        color = statusColor
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        modifier = Modifier.weight(1f),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(44.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(BrandColors.PrimarySoft),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (avatarUrl != null) {
+                                AsyncImage(
+                                    model = avatarUrl,
+                                    contentDescription = "Agent Avatar",
+                                    modifier = Modifier.fillMaxSize(),
+                                    contentScale = ContentScale.Crop
+                                )
+                            } else {
+                                Text(
+                                    rentalInitials(agentName),
+                                    style = getPoppinsBold14(),
+                                    color = BrandColors.PrimaryDark
+                                )
+                            }
+                        }
+
+                        Column {
+                            Text(
+                                agentName?.lowercase()?.capitalizeWords() ?: "Awaiting agent",
+                                style = getPoppinsBold14(),
+                                color = RentalInk
+                            )
+                            Text(
+                                agentPhone ?: "—",
+                                style = getPoppinsMedium12(),
+                                color = RentalSecondary
+                            )
+                        }
+                    }
+
+                    if (agentPhone != null) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            androidx.compose.material3.IconButton(
+                                onClick = { sendMessage(agentPhone) },
+                                modifier = Modifier
+                                    .size(38.dp)
+                                    .background(Color(0xFFECFDF5), RoundedCornerShape(12.dp))
+                            ) {
+                                Text("💬", style = getPoppinsMedium14())
+                            }
+                            androidx.compose.material3.IconButton(
+                                onClick = { dialNumber(agentPhone) },
+                                modifier = Modifier
+                                    .size(38.dp)
+                                    .background(BrandColors.Primary, RoundedCornerShape(12.dp))
+                            ) {
+                                Text("📞", style = getPoppinsMedium14())
+                            }
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // 3. Rental summary
+            RentalCard {
+                RentalSectionTitle("Rental Summary")
+                Spacer(modifier = Modifier.height(12.dp))
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(RentalPageBg, RoundedCornerShape(13.dp))
+                        .border(1.dp, RentalBorder, RoundedCornerShape(13.dp))
+                        .padding(12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            quote.levelName,
+                            style = getPoppinsBold18().copy(fontSize = 16.sp),
+                            color = RentalInk
+                        )
+                        Text(
+                            "${rental.quote.units} units · ${rentalDayLabel(quote.eventDays)} (₦${quote.unitPrice.formatBalance()}/unit)",
+                            style = getPoppinsMedium12().copy(fontSize = 12.sp),
+                            color = RentalSecondary
+                        )
+                    }
+                    Text(
+                        "Tier ${quote.levelId}",
+                        style = getPoppinsBold12().copy(fontSize = 11.sp),
+                        color = Color(0xFFFDE68A),
+                        modifier = Modifier
+                            .background(RentalInk, RoundedCornerShape(999.dp))
+                            .padding(horizontal = 9.dp, vertical = 4.dp)
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    RentalKv("Event date", rentalDateRange(rental.eventStartDate, rental.eventEndDate))
+                    RentalKv("Duration", rentalDayLabel(quote.eventDays))
+                    quote.note?.takeIf { it.isNotBlank() }?.let { note ->
+                        RentalKv("Order note", note)
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // 4. Location & on-site contact
+            RentalCard {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    RentalSectionTitle("Location & On-Site Contact")
+                    RentalPill(
+                        text = if (rental.withinLagos) "Within Lagos" else "Outside Lagos",
+                        color = RentalMuted
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    RentalKv("Zone", zoneName)
+                    RentalKv("Area", rental.area)
+                    RentalKv("Service address", rental.address)
+                    HorizontalDivider(color = RentalBorder)
+                    RentalKv("On-site recipient", rental.recipientName)
+                    RentalKv(
+                        label = "Recipient phone",
+                        value = rental.recipientPhone,
+                        valueColor = BrandColors.Primary,
+                        valueModifier = Modifier.clickable { dialNumber(rental.recipientPhone) }
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // 5. Payment breakdown
+            RentalCard {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    RentalSectionTitle("Payment Breakdown")
+                    Text(
+                        "Quote #${rental.quoteId}",
+                        style = getPoppinsBold12().copy(fontSize = 11.sp),
+                        color = RentalGreenDark
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    RentalKv(
+                        "${quote.units} × ${quote.levelName} (${quote.eventDays}d)",
+                        "₦${quote.toiletsTotal.formatBalance()}"
+                    )
+                    RentalKv(
+                        "Logistics ($zoneName)",
+                        if (logisticsFee == 0.0) "₦0 (Included)" else "₦${logisticsFee.formatBalance()}"
+                    )
+                    quote.addons.forEach { addon ->
+                        RentalKv(addon.name ?: "Add-on", "₦${(addon.total ?: 0.0).formatBalance()}")
+                    }
+                }
+
+                HorizontalDivider(
+                    color = RentalBorder,
+                    modifier = Modifier.padding(vertical = 12.dp)
+                )
+
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    RentalKv("Subtotal", "₦${quote.subtotal.formatBalance()}")
+                    RentalKv(
+                        "VAT (${rentalVatPercent(quote.vatRate)}%)",
+                        "₦${quote.vat.formatBalance()}"
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(BrandColors.PrimaryTint, RoundedCornerShape(13.dp))
+                        .border(1.5.dp, BrandColors.PrimaryBorder, RoundedCornerShape(13.dp))
+                        .padding(12.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column {
+                        Text("Total Paid", style = getPoppinsBold14(), color = RentalInk)
+                        Text(
+                            rentalStatusLabel(rental.paymentStatus),
+                            style = getPoppinsMedium10(),
+                            color = RentalSecondary
+                        )
+                    }
+                    Text(
+                        "₦${rental.totalAmount.formatBalance()}",
+                        style = getPoppinsBold18().copy(fontSize = 20.sp),
+                        color = BrandColors.Primary
+                    )
+                }
+
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // 6. Customer details
+            RentalCard {
+                RentalSectionTitle("Customer Details")
+                Spacer(modifier = Modifier.height(12.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    RentalKv("Booked by", rental.customerName.lowercase().capitalizeWords())
+                    RentalKv("Email", rental.customerEmail)
+                    RentalKv("Phone", rental.customerPhone)
+                }
+
+                if (rental.rating != null) {
+                    HorizontalDivider(
+                        color = RentalBorder,
+                        modifier = Modifier.padding(vertical = 12.dp)
+                    )
+                    Text(
+                        "Your rating: ${rental.rating}/5",
+                        style = getPoppinsBold14(),
+                        color = RentalInk
+                    )
+                    rental.review?.takeIf { it.isNotBlank() }?.let { review ->
+                        Text(review, style = getPoppinsMedium12(), color = RentalSecondary)
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(100.dp))
+        }
+    }
+}
+
+/** Fixed footer for toilet rental bookings: receipt, call agent, and review while deployed. */
+@Composable
+private fun ToiletRentalFooter(
+    agentPhone: String?,
+    showReview: Boolean,
+    onReceipt: () -> Unit,
+    onReview: () -> Unit
+) {
+    Column(modifier = Modifier.fillMaxWidth().background(Color.White)) {
+        HorizontalDivider(color = RentalBorder)
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            if (showReview) {
+                Button(
+                    onClick = onReview,
+                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = BrandColors.Primary)
+                ) {
+                    Text("Write a review", style = getPoppinsSemiBold16())
+                }
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                OutlinedButton(
+                    onClick = onReceipt,
+                    modifier = Modifier.weight(1f).height(52.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    border = BorderStroke(1.5.dp, RentalBorder)
+                ) {
+                    Text("Receipt", style = getPoppinsSemiBold14(), color = RentalInk)
+                }
+
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ToiletRentalReceiptSheet(
+    rental: ToiletRentalBookingModel,
+    onDismiss: () -> Unit
+) {
+    val quote = rental.quote
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val scope = rememberCoroutineScope()
+    val dismiss: () -> Unit = {
+        scope.launch {
+            sheetState.hide()
+            onDismiss()
+        }
+    }
+
+    ModalBottomSheet(
+        onDismissRequest = dismiss,
+        sheetState = sheetState,
+        containerColor = Color.White
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(24.dp)
+        ) {
+            Text("Payment Receipt", style = getPoppinsBold18(), color = RentalInk)
+            Text(
+                "Booking #${rental.customerBookingId} · Quote #${rental.quoteId}",
+                style = getPoppinsMedium12(),
+                color = RentalMuted
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(RentalPageBg, RoundedCornerShape(14.dp))
+                    .border(1.dp, RentalBorder, RoundedCornerShape(14.dp))
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                RentalKv("Customer", rental.customerName.lowercase().capitalizeWords())
+                RentalKv("Service", "${quote.units} × ${quote.levelName}")
+                RentalKv("Event date", rental.eventStartDate.formatToReadableDate())
+                RentalKv("Subtotal", "₦${quote.subtotal.formatBalance()}")
+                RentalKv("VAT (${rentalVatPercent(quote.vatRate)}%)", "₦${quote.vat.formatBalance()}")
+                RentalKv(
+                    "Total Paid",
+                    "₦${rental.totalAmount.formatBalance()}",
+                    valueColor = BrandColors.Primary
+                )
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Button(
+                onClick = dismiss,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(52.dp),
+                shape = RoundedCornerShape(14.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = BrandColors.Primary)
+            ) {
+                Text("Close", style = getPoppinsSemiBold16())
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+        }
+    }
+}
+
+@Composable
+fun RentalCard(
+    containerColor: Color = Color.White,
+    borderColor: Color = RentalBorder,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = containerColor),
+        border = BorderStroke(1.dp, borderColor)
+    ) {
+        Column(modifier = Modifier.padding(16.dp), content = content)
+    }
+}
+
+@Composable
+ fun RentalSectionTitle(text: String) {
+    Text(
+        text.uppercase(),
+        style = getPoppinsExtraBold12().copy(fontSize = 11.sp, letterSpacing = 0.5.sp),
+        color = RentalMuted
+    )
+}
+
+@Composable
+ fun RentalPill(text: String, color: Color, showDot: Boolean = false) {
+    Row(
+        modifier = Modifier
+            .background(color.copy(alpha = 0.12f), RoundedCornerShape(999.dp))
+            .padding(horizontal = 10.dp, vertical = 5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        if (showDot) {
+            Box(modifier = Modifier.size(8.dp).background(color, CircleShape))
+        }
+        Text(text, style = getPoppinsBold12(), color = color)
+    }
+}
+
+@Composable
+fun RentalKv(
+    label: String,
+    value: String,
+    valueColor: Color = RentalInk,
+    valueModifier: Modifier = Modifier
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.Top
+    ) {
+        Text(
+            label,
+            style = getPoppinsMedium13(),
+            color = RentalMuted,
+            modifier = Modifier.weight(0.4f)
+        )
+        Spacer(modifier = Modifier.width(12.dp))
+        Text(
+            value,
+            style = getPoppinsSemiBold14(),
+            color = valueColor,
+            textAlign = TextAlign.End,
+            modifier = Modifier.weight(0.6f).then(valueModifier)
+        )
+    }
+}
+
+/** Progress track. The first step that is not done is shown as active. */
+@Composable
+ fun RentalTimeline(steps: List<Pair<String, Boolean>>) {
+    val activeIndex = steps.indexOfFirst { !it.second }
+    Row(modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
+        steps.forEachIndexed { index, (label, done) ->
+            val isActive = index == activeIndex
+            val accent = when {
+                done -> RentalGreenDark
+                isActive -> BrandColors.Primary
+                else -> RentalDotGray
+            }
+            Column(
+                modifier = Modifier.weight(1f),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(24.dp)
+                        .clip(CircleShape)
+                        .background(if (done || isActive) accent else Color.White)
+                        .border(2.dp, accent, CircleShape),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = if (done) "✓" else "${index + 1}",
+                        style = getPoppinsBold12().copy(fontSize = 11.sp),
+                        color = if (done || isActive) Color.White else RentalMuted
+                    )
+                }
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    label,
+                    style = getPoppinsBold12().copy(fontSize = 10.sp),
+                    color = if (done || isActive) RentalInk else RentalMuted,
+                    textAlign = TextAlign.Center
+                )
+            }
         }
     }
 }

@@ -16,7 +16,7 @@ data class EmployeeHomeModel(
 fun getEmployeeMenuItem():List<EmployeeHomeModel>{
     return listOf(
         EmployeeHomeModel(Res.drawable.cleaning_icon,"Cleaning", "cleaning"),
-        EmployeeHomeModel(Res.drawable.mobile_toilet,"Mobile\nToilet","mobile_toilet"),
+        EmployeeHomeModel(Res.drawable.mobile_toilet,"Mobile\nToilet","toilet_rental"),
         EmployeeHomeModel(Res.drawable.pest_control,"Pests\nControl","pest_control"),
         EmployeeHomeModel( Res.drawable.septic,"Septic\nRequest","septic_request"),
     )
