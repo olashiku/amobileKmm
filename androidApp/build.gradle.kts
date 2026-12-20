@@ -13,8 +13,8 @@ android {
         applicationId = "com.exquisite.a_mobile_kmm"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 4
+        versionName = "1.3"
 
         // Configure NDK for 16 KB page size support
         ndk {

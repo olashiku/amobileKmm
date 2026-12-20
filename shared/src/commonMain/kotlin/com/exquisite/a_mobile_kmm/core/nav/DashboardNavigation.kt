@@ -377,9 +377,6 @@ fun DashboardNavigation(onLogout: () -> Unit = {}) {
                         "my_order" -> {
                             navController.navigate(MyOrder)
                         }
-                        "my_wallet" -> {
-                            navController.navigate(MyWallet)
-                        }
                         "address_book" -> {
                             navController.navigate(AddressList("profile"))
                         }

@@ -78,7 +78,6 @@ fun ProfileScreen(
     val activityItems = menuItems.filter {
         it.title in listOf(
             "My Order",
-            "My Wallet",
             "Address Book",
             "Contact Us",
         )
