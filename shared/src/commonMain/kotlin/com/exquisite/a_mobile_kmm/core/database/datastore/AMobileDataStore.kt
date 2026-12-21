@@ -130,9 +130,14 @@ class AMobileDataStore(private val dataStore: DataStore<Preferences>) {
         }
     }
 
+    /** Clears session data (token, role, profile). The stored email is kept on purpose. */
     suspend fun clearAllData() {
         dataStore.edit { preferences ->
+            val email = preferences[EMAIL_KEY]
             preferences.clear()
+            if (!email.isNullOrEmpty()) {
+                preferences[EMAIL_KEY] = email
+            }
         }
     }
 

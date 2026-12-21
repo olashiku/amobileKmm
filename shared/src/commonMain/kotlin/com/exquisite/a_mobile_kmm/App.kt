@@ -1,5 +1,8 @@
 package com.exquisite.a_mobile_kmm
 
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -14,6 +17,7 @@ import com.exquisite.a_mobile_kmm.core.analytics.AnalyticsEvents
 import com.exquisite.a_mobile_kmm.core.analytics.AnalyticsProps
 import com.exquisite.a_mobile_kmm.core.analytics.AnalyticsTracker
 import com.exquisite.a_mobile_kmm.core.database.datastore.AMobileDataStore
+import com.exquisite.a_mobile_kmm.core.network.SessionEvents
 import com.exquisite.a_mobile_kmm.core.nav.AuthNav
 import com.exquisite.a_mobile_kmm.core.nav.AuthenticationNavigation
 import com.exquisite.a_mobile_kmm.core.nav.DashboardNav
@@ -27,6 +31,7 @@ import com.exquisite.a_mobile_kmm.core.update.AppUpdatePrompt
 import com.exquisite.a_mobile_kmm.core.network.Result
 import com.exquisite.a_mobile_kmm.feature.auth.domain.repository.AuthRepository
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.launch
@@ -151,6 +156,29 @@ fun App() {
             }
         }
 
+        // Ends the session locally and returns the user to login. Email is kept by clearAllData().
+        suspend fun endSessionAndGoToLogin() {
+            println("App: ending expired session")
+            analytics.reset()
+            dataStore.clearAllData()
+            authStartDestination.value = Login
+            userRole = null
+            navController.navigate(AuthNav) {
+                popUpTo(navController.graph.id) { inclusive = true }
+            }
+        }
+
+        // Central handling for "Invalid or Expired Session" (responseCode 92), from any API call.
+        // Shows a message first; the session is ended when the user taps OK.
+        var showSessionEndedDialog by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) {
+            SessionEvents.expired.collect {
+                // Ignore if there is no active session (already handled, or user logged out).
+                if (dataStore.getAuthorization().first().isBlank()) return@collect
+                showSessionEndedDialog = true
+            }
+        }
+
         // Wait for initial data to load
         if (initialStartDestination.value == null) {
             return@AMobileTheme
@@ -187,6 +215,22 @@ fun App() {
                     onLogout = { logout(EmployeeDashboardNav) }
                 )
             }
+        }
+
+        if (showSessionEndedDialog) {
+            AlertDialog(
+                onDismissRequest = { /* must confirm */ },
+                title = { Text("Session ended") },
+                text = { Text("Your session has ended. Please log in again.") },
+                confirmButton = {
+                    TextButton(onClick = {
+                        showSessionEndedDialog = false
+                        scope.launch { endSessionAndGoToLogin() }
+                    }) {
+                        Text("OK")
+                    }
+                }
+            )
         }
 
         AppUpdatePrompt()

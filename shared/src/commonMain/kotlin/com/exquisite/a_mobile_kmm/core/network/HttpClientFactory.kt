@@ -70,7 +70,7 @@ object HttpClientFactory {
             httpClient.plugin(HttpSend).intercept { request ->
                 val token = dataStore.getAuthorization().first()
                 request.headers.append("Authorization", "Bearer $token")
-                if (analytics == null) return@intercept execute(request)
+                if (analytics == null) return@intercept execute(request).detectSessionExpiry()
 
                 val endpoint = request.url.encodedPath.normalizeEndpoint()
                 val method = request.method.value
@@ -100,7 +100,7 @@ object HttpClientFactory {
                         )
                     )
                 }
-                call
+                call.detectSessionExpiry()
             }
         }
     }
@@ -157,7 +157,7 @@ object HttpClientFactory {
             httpClient.plugin(HttpSend).intercept { request ->
                 val token = dataStore.getAuthorization().first()
                request.headers.append("Authorization", "Bearer $token")
-                execute(request)
+                execute(request).detectSessionExpiry()
             }
         }
     }
