@@ -406,7 +406,7 @@ fun ProductDetailsScreen(
                                 CartModel(
                                     productItem.product?.id ?: 0,
                                     productItem.product?.name ?: "",
-                                    productItem.images[0],
+                                    productItem.images.firstOrNull() ?: "",
                                     productItem.product?.price ?: 0.0,
                                     quantity
                                 )
