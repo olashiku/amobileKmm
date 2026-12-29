@@ -115,19 +115,21 @@ val localProperties = Properties().apply {
 val posthogApiKey: String = localProperties.getProperty("posthog.apiKey") ?: System.getenv("POSTHOG_API_KEY") ?: ""
 val posthogHost: String = localProperties.getProperty("posthog.host") ?: System.getenv("POSTHOG_HOST") ?: "https://us.i.posthog.com"
 
+// SINGLE SOURCE OF TRUTH for dev vs prod (Android + iOS): `app.isDebug` in gradle.properties.
+// true  -> dev endpoint, debug analytics
+// false -> prod endpoint
+val appIsDebug: String = (findProperty("app.isDebug") as String?)?.trim()?.toBooleanStrictOrNull()?.toString()
+    ?: error("gradle.properties: app.isDebug must be 'true' or 'false'")
+
 buildkonfig {
     packageName = "com.exquisite.a_mobile_kmm.core"
 
     defaultConfigs {
-        buildConfigField(com.codingfeline.buildkonfig.compiler.FieldSpec.Type.BOOLEAN, "IS_DEBUG", "true")
+        buildConfigField(com.codingfeline.buildkonfig.compiler.FieldSpec.Type.BOOLEAN, "IS_DEBUG", appIsDebug)
         // PostHog: set posthog.apiKey / posthog.host in local.properties (or POSTHOG_API_KEY / POSTHOG_HOST env vars on CI).
         // An empty key disables analytics.
         buildConfigField(com.codingfeline.buildkonfig.compiler.FieldSpec.Type.STRING, "POSTHOG_API_KEY", posthogApiKey)
         buildConfigField(com.codingfeline.buildkonfig.compiler.FieldSpec.Type.STRING, "POSTHOG_HOST", posthogHost)
-    }
-
-    defaultConfigs("release") {
-        buildConfigField(com.codingfeline.buildkonfig.compiler.FieldSpec.Type.BOOLEAN, "IS_DEBUG", "false")
     }
 }
 
